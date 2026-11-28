@@ -7,7 +7,8 @@
     "doc": "docs"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "seed": "node --env-file=.env database/seed/seed.js",
+    "q:login": "node --env-file=.env database/queries/01-login.js"
   },
   "keywords": [],
   "author": "",
