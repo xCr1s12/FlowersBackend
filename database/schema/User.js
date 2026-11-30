@@ -56,6 +56,7 @@ const UserSchema = new Schema(
     },
 
     terms: {
+      version: { type: String, required: true },
       acceptedAt: { type: Date, required: true },
     },
 
@@ -64,9 +65,8 @@ const UserSchema = new Schema(
   { timestamps: true } 
 );
 
-UserSchema.pre("validate", function (next) {
+UserSchema.pre("validate", function () {
   if (this.username) this.usernameLower = this.username.toLowerCase();
-  next();
 });
 
 UserSchema.set("toJSON", {

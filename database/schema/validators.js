@@ -1,5 +1,5 @@
-// Validadores $jsonSchema para cada colección.
-// Se aplican dentro de MongoDB (se ven en la pestaña "Validation" de Compass).
+
+
 
 export const userValidator = {
   validator: {
@@ -104,6 +104,7 @@ export const userValidator = {
           bsonType: "object",
           required: ["version", "acceptedAt"],
           properties: {
+            version: { bsonType: "string", description: "Versión de los términos aceptados." },
             acceptedAt: { bsonType: "date", description: "Fecha de aceptación." },
           },
           description: "Aceptación de términos y privacidad - Requerido.",

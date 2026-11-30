@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const { Schema, model } = mongoose;
 const FlowerSchema = new Schema(
   {
-    // identificador: "girasol", "rosa"
+    
     slug: {
       type: String,
       required: true,
