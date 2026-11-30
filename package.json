@@ -8,12 +8,21 @@
   },
   "scripts": {
     "seed": "node --env-file=.env database/seed/seed.js",
-    "q:login": "node --env-file=.env database/queries/01-login.js"
+    "q:login": "node --env-file=.env database/queries/01-login.js",
+    "q:register": "node --env-file=.env database/queries/02-register.js",
+    "q:inventario": "node --env-file=.env database/queries/03-inventario.js",
+    "q:detalle": "node --env-file=.env database/queries/04-detalle-flor.js",
+    "q:favorito": "node --env-file=.env database/queries/05-favorito.js",
+    "q:plantar": "node --env-file=.env database/queries/06-plantar-jardin.js",
+    "q:quitar": "node --env-file=.env database/queries/07-quitar-jardin.js",
+    "q:agregacion": "node --env-file=.env database/queries/08-agregacion.js",
+    "q:invalido": "node --env-file=.env database/queries/09-insert-invalido.js",
+    "q:explain": "node --env-file=.env database/queries/10-indices-explain.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "@fastify/cors": "^11.4.3",
     "@fastify/helmet": "^13.2.0",

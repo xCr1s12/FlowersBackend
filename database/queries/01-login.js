@@ -1,5 +1,3 @@
-// Pantalla: Login
-// Uso: npm run q:login -- [usuario] [contraseña]
 import argon2 from "argon2";
 import { User } from "../schema/index.js";
 import {
@@ -25,7 +23,7 @@ await ejecutar(async () => {
   console.log(`Contraseña 'incorrecta' correcta: ${await argon2.verify(user.passwordHash, "incorrecta")}`);
 
   if (!(await argon2.verify(user.passwordHash, password))) {
-    console.log("Contraseña incorrecta= no se inicia sesión");
+    console.log("Contraseña incorrecta = no se inicia sesión");
     return;
   }
 
