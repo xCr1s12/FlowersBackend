@@ -81,7 +81,10 @@ const validators = [
           terms: {
             bsonType: "object",
             required: ["version", "acceptedAt"],
-            properties: { acceptedAt: { bsonType: "date" } },
+            properties: {
+              version: { bsonType: "string" },
+              acceptedAt: { bsonType: "date" },
+            },
           },
           lastLoginAt: { bsonType: ["date", "null"] },
           createdAt: { bsonType: "date" },
