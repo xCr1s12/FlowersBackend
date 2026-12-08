@@ -38,7 +38,7 @@ export async function registerController(request, reply) {
   const user = await register(input);
   const token = await reply.jwtSign(
     { authUid: user.authUid },
-    { expiresIn: "1h" },
+    { expiresIn: "30d" },
   );
   return reply.code(201).send({ user, token });
 }
@@ -48,7 +48,7 @@ export async function loginController(request, reply) {
   const user = await login(input);
   const token = await reply.jwtSign(
     { authUid: user.authUid },
-    { expiresIn: "1h" },
+    { expiresIn: "30d" },
   );
   return reply.code(200).send({ user, token });
 }
