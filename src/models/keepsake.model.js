@@ -15,6 +15,12 @@ const senderSchema = new Schema(
       maxlength: 60,
       default: null,
     },
+    avatarId: {
+      type: Number,
+      min: 1,
+      max: 6,
+      default: 1,
+    },
     avatarPath: {
       type: String,
       trim: true,
@@ -52,7 +58,7 @@ const keepsakeSchema = new Schema(
     userId: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      default: null,
       index: true,
     },
     flowerId: {
@@ -107,8 +113,16 @@ const keepsakeSchema = new Schema(
     },
     receivedAt: {
       type: Date,
-      default: Date.now,
+      default: null,
       index: true,
+    },
+    claimToken: {
+      type: String,
+      default: undefined,
+    },
+    claimExpiresAt: {
+      type: Date,
+      default: undefined,
     },
     message: {
       type: String,
@@ -142,6 +156,14 @@ keepsakeSchema.index(
   {
     unique: true,
     partialFilterExpression: { location: "home" },
+  }
+);
+
+keepsakeSchema.index(
+  { claimToken: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { claimToken: { $type: "string" } },
   }
 );
 

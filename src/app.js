@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import jwt from "@fastify/jwt";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import keepsakeRoutes from "./routes/keepsake.routes.js";
 import { HttpError } from "./utils/errors.js";
 
 export function createApp() {
@@ -24,6 +25,7 @@ export function createApp() {
   app.get("/health", async () => ({ status: "ok" }));
   app.register(authRoutes, { prefix: "/auth" });
   app.register(userRoutes, { prefix: "/users" });
+  app.register(keepsakeRoutes, { prefix: "/keepsakes" });
 
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof HttpError) {

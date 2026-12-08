@@ -1,12 +1,12 @@
 export const keepsakeSchemaValidator = {
   $jsonSchema: {
     bsonType: "object",
-    required: ["userId", "flowerId", "titleSnapshot", "location", "receivedAt"],
+    required: ["flowerId", "titleSnapshot", "location"],
     properties: {
       _id: { bsonType: "objectId" },
-      userId: { bsonType: "objectId" },
+      userId: { bsonType: ["objectId", "null"] },
       flowerId: { bsonType: "objectId" },
-      titleSnapshot: { bsonType: "string" },
+      titleSnapshot: { bsonType: "string", minLength: 1, maxLength: 50 },
       location: {
         bsonType: "string",
         enum: ["inventory", "home", "garden"],
@@ -14,23 +14,85 @@ export const keepsakeSchemaValidator = {
       placement: {
         bsonType: ["object", "null"],
         properties: {
-          slot: { bsonType: ["int", "long", "double", "null"] },
+          slot: { bsonType: ["number", "null"], minimum: 1, maximum: 8 },
           placedAt: { bsonType: ["date", "null"] },
         },
       },
       favorite: { bsonType: "bool" },
-      receivedAt: { bsonType: "date" },
-      message: { bsonType: "string" },
+      receivedAt: { bsonType: ["date", "null"] },
+      claimToken: { bsonType: "string", minLength: 16, maxLength: 64 },
+      claimExpiresAt: { bsonType: "date" },
+      message: { bsonType: "string", maxLength: 300 },
       sender: {
         bsonType: "object",
         properties: {
           uid: { bsonType: ["string", "null"] },
-          displayName: { bsonType: ["string", "null"] },
+          displayName: {
+            bsonType: ["string", "null"],
+            maxLength: 60,
+          },
+          avatarId: { bsonType: "number", minimum: 1, maximum: 6 },
           avatarPath: { bsonType: ["string", "null"] },
         },
       },
       createdAt: { bsonType: "date" },
       updatedAt: { bsonType: "date" },
     },
+
+    allOf: [
+      {
+        oneOf: [
+          {
+            properties: {
+              userId: { bsonType: "null" },
+              receivedAt: { bsonType: "null" },
+              claimToken: { bsonType: "string" },
+            },
+            required: ["userId", "receivedAt", "claimToken"],
+          },
+          {
+            properties: {
+              userId: { bsonType: "objectId" },
+              receivedAt: { bsonType: "date" },
+            },
+            required: ["userId", "receivedAt"],
+          },
+        ],
+      },
+
+      {
+        oneOf: [
+          {
+            properties: {
+              location: { enum: ["inventory"] },
+              placement: { bsonType: "null" }, // o ausente
+            },
+          },
+          {
+            properties: {
+              location: { enum: ["home"] },
+              placement: {
+                bsonType: "object",
+                properties: { slot: { bsonType: "null" } },
+              },
+            },
+            required: ["placement"],
+          },
+          {
+            properties: {
+              location: { enum: ["garden"] },
+              placement: {
+                bsonType: "object",
+                properties: {
+                  slot: { bsonType: "number", minimum: 1, maximum: 8 },
+                },
+                required: ["slot"],
+              },
+            },
+            required: ["placement"],
+          },
+        ],
+      },
+    ],
   },
 };
