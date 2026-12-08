@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { randomUUID } from "node:crypto";
 
 const { Schema, model } = mongoose;
 
@@ -8,8 +9,9 @@ const userSchema = new Schema(
       type: String,
       required: true,
       unique: true,
-      index: true,
+      immutable: true,
       trim: true,
+      default: () => randomUUID(),
     },
     username: {
       type: String,
@@ -22,7 +24,11 @@ const userSchema = new Schema(
       type: String,
       required: true,
       unique: true,
-      index: true,
+    },
+    passwordHash: {
+      type: String,
+      required: true,
+      select: false,
     },
     email: {
       type: String,
@@ -50,18 +56,9 @@ const userSchema = new Schema(
         enum: ["es", "en", "it"],
         default: "es",
       },
-      notificationsEnabled: {
-        type: Boolean,
-        default: true,
-      },
-      soundsEnabled: {
-        type: Boolean,
-        default: true,
-      },
-      ambienceEnabled: {
-        type: Boolean,
-        default: false,
-      },
+      notificationsEnabled: { type: Boolean, default: true },
+      soundsEnabled: { type: Boolean, default: true },
+      ambienceEnabled: { type: Boolean, default: false },
     },
     progress: {
       xpTotal: {
@@ -70,10 +67,19 @@ const userSchema = new Schema(
         default: 0,
       },
     },
+    terms: {
+      version: { type: String, required: true },
+      acceptedAt: { type: Date, required: true },
+    },
   },
   {
     timestamps: true,
   }
+);
+
+userSchema.index(
+  { email: 1 },
+  { unique: true, partialFilterExpression: { email: { $type: "string" } } }
 );
 
 userSchema.pre("validate", function () {
@@ -85,6 +91,7 @@ userSchema.pre("validate", function () {
 userSchema.set("toJSON", {
   transform: (_doc, ret) => {
     delete ret.__v;
+    delete ret.passwordHash;
     return ret;
   },
 });
