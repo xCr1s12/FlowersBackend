@@ -1,9 +1,10 @@
 import Fastify from "fastify";
-import jwt from "@fastify/jwt";
+import registerAuthMiddleware, { registerErrorHandler } from "./middlewares/middleware.js";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
 import keepsakeRoutes from "./routes/keepsake.routes.js";
-import { HttpError } from "./utils/errors.js";
+import flowerRoutes from "./routes/flower.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 
 export function createApp() {
   const jwtSecret = process.env.JWT_SECRET;
@@ -17,48 +18,15 @@ export function createApp() {
       : { transport: { target: "pino-pretty" } },
   });
 
-  app.register(jwt, { secret: jwtSecret });
-  app.decorate("authenticate", async (request) => {
-    await request.jwtVerify();
-  });
+  registerAuthMiddleware(app, jwtSecret);
+  registerErrorHandler(app);
 
-  app.get("/health", async () => ({ status: "ok" }));
+  app.get("/health", { config: { public: true } }, async () => ({ status: "ok" }));
   app.register(authRoutes, { prefix: "/auth" });
   app.register(userRoutes, { prefix: "/users" });
   app.register(keepsakeRoutes, { prefix: "/keepsakes" });
-
-  app.setErrorHandler((error, request, reply) => {
-    if (error instanceof HttpError) {
-      request.log.warn(
-        { code: error.code, statusCode: error.statusCode, details: error.details, url: request.url },
-        error.message
-      );
-      return reply.code(error.statusCode).send({
-        error: { code: error.code, message: error.message, details: error.details },
-      });
-    }
-
-    if (error.statusCode && error.statusCode < 500) {
-      request.log.warn({ err: error, url: request.url }, error.message);
-      return reply.code(error.statusCode).send({
-        error: { code: error.code ?? "BAD_REQUEST", message: error.message },
-      });
-    }
-
-    request.log.error(
-      { err: error, url: request.url, method: request.method },
-      "Unhandled error"
-    );
-
-    const isDev = process.env.NODE_ENV !== "production";
-    return reply.code(500).send({
-      error: {
-        code: "INTERNAL_SERVER_ERROR",
-        message: isDev ? error.message : "Error interno del servidor",
-        ...(isDev && { stack: error.stack }),
-      },
-    });
-  });
+  app.register(flowerRoutes, { prefix: "/flowers" });
+  app.register(adminRoutes, { prefix: "/admin" });
 
   return app;
 }

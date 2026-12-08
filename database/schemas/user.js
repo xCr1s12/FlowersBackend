@@ -15,6 +15,7 @@ export const userSchemaValidator = {
       authUid: { bsonType: "string" },
       username: { bsonType: "string", minLength: 3, maxLength: 25 },
       usernameLower: { bsonType: "string" },
+      role: { enum: ["user", "admin"] },
       passwordHash: { bsonType: "string" },
       email: { bsonType: ["string", "null"], maxLength: 254 },
       profileDescription: { bsonType: ["string", "null"], maxLength: 160 },

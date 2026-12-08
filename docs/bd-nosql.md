@@ -41,6 +41,7 @@ El modelo contiene al menos las siguientes colecciones:
 ```json
 {
   "_id": "ObjectId",
+  "role": "user",
   "username": "lucia.rios",
   "usernameLower": "lucia.rios",
   "email": "lucia.rios@example.com",
@@ -68,6 +69,18 @@ El modelo contiene al menos las siguientes colecciones:
   "createdAt": "2026-11-30T00:00:00.000Z",
   "updatedAt": "2026-11-30T00:00:00.000Z"
 }
+```
+
+Las cuentas nuevas reciben `role: "user"` por defecto. Solo las cuentas con
+`role: "admin"` pueden crear flores mediante `POST /admin/flowers`; el registro
+público no permite asignar ese rol. Para promover una cuenta, un operador debe
+actualizarla directamente en MongoDB, por ejemplo:
+
+```js
+db.users.updateOne(
+  { authUid: "UID_DE_LA_CUENTA" },
+  { $set: { role: "admin" } },
+);
 ```
 
 La versión vigente de los términos y la política de privacidad es la **1.2**, publicada en [FlowersApp — Términos y Política de Privacidad](https://flowersapp-terminos.vercel.app/). El backend registra esa versión y la fecha en que cada usuario la aceptó.
