@@ -61,7 +61,7 @@ El modelo contiene al menos las siguientes colecciones:
     "language": "es"
   },
   "terms": {
-    "version": "1.0",
+    "version": "1.2",
     "acceptedAt": "2026-11-29T00:00:00.000Z"
   },
   "lastLoginAt": null,
@@ -69,6 +69,8 @@ El modelo contiene al menos las siguientes colecciones:
   "updatedAt": "2026-11-30T00:00:00.000Z"
 }
 ```
+
+La versión vigente de los términos y la política de privacidad es la **1.2**, publicada en [FlowersApp — Términos y Política de Privacidad](https://flowersapp-terminos.vercel.app/). El backend registra esa versión y la fecha en que cada usuario la aceptó.
 
 > Completar con el tipo real de `_id` y explicar los campos calculados o derivados.
 

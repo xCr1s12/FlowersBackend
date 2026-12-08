@@ -7,6 +7,7 @@
     "doc": "docs"
   },
   "scripts": {
+    "start": "node src/server.js",
     "seed": "node --env-file=.env database/seed/seed.js",
     "q:login": "node --env-file=.env database/queries/01-login.js",
     "q:register": "node --env-file=.env database/queries/02-register.js",

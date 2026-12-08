@@ -10,8 +10,8 @@ export const UserRepository = {
 
 
   // Funciones propias del User
-  findByUid(uid) {
-    return User.findOne({ uid }).lean();
+  findByUid(authUid) {
+    return User.findOne({ authUid }).lean();
   },
 
   findByAuthUidWithPassword(authUid) {

@@ -1,7 +1,12 @@
 import argon2 from "argon2";
 import { UserRepository } from "../repositories/user.repository.js";
 import { CURRENT_TERMS_VERSION } from "../constants/terms.js";
-import { conflict, unauthorized } from "../utils/errors.js";
+import {
+  badRequest,
+  conflict,
+  notFound,
+  unauthorized,
+} from "../utils/errors.js";
 
 export async function register({ password, acceptTerms, ...profile }) {
   const usernameLower = profile.username.toLowerCase();
