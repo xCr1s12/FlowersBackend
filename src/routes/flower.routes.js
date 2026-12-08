@@ -4,6 +4,6 @@ import {
 } from "../controllers/flower.controller.js";
 
 export default async function flowerRoutes(app) {
-  app.get("/", listFlowersController);
-  app.get("/:slug", getFlowerController);
+  app.get("/", { config: { public: true } }, listFlowersController);
+  app.get("/:slug", { config: { public: true } }, getFlowerController);
 }
