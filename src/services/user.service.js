@@ -49,9 +49,40 @@ export async function login({ identifier, password }) {
   return safeUser;
 }
 
+export async function getUserByUsername(username) {
+  const usernameLower = username.trim().toLowerCase();
+  const user = await UserRepository.findByUsername(usernameLower);
+  if (!user) throw notFound("Usuario no encontrado");
 
-export async function updateProfile(authUid, { username, ...rest }) {
-  const patch = { ...rest }; 
+  const {
+    username: userUsername,
+    profileDescription,
+    avatarId,
+    preferences,
+    progress,
+    createdAt,
+    updatedAt,
+  } = user;
+
+  return {
+    username: userUsername,
+    profileDescription,
+    avatarId,
+    preferences,
+    progress,
+    createdAt,
+    updatedAt,
+  };
+}
+
+export async function updateProfile(authUid, { username, preferences, ...rest }) {
+  const patch = { ...rest };
+
+  if (preferences !== undefined) {
+    for (const [key, value] of Object.entries(preferences)) {
+      patch[`preferences.${key}`] = value;
+    }
+  }
 
   if (username !== undefined) {
     const usernameLower = username.toLowerCase();
@@ -75,6 +106,21 @@ export async function updateProfile(authUid, { username, ...rest }) {
     if (e.code === 11000) throw conflict("El nombre de usuario ya existe");
     throw e;
   }
+}
+
+export async function updatePreferences(authUid, preferences) {
+  const patch = {};
+  for (const [key, value] of Object.entries(preferences)) {
+    patch[`preferences.${key}`] = value;
+  }
+
+  if (Object.keys(patch).length === 0) {
+    throw badRequest("No hay ajustes para actualizar");
+  }
+
+  const user = await UserRepository.updateByAuthUid(authUid, patch);
+  if (!user) throw notFound("Usuario no encontrado");
+  return user;
 }
 
 export async function changeEmail(authUid, { email, currentPassword }) {

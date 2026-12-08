@@ -1,8 +1,10 @@
 import {
   changeEmail,
   changePassword,
+  getUserByUsername,
   login,
   register,
+  updatePreferences,
   updateProfile,
 } from "../services/user.service.js";
 import {
@@ -10,7 +12,9 @@ import {
   changePasswordSchema,
   loginSchema,
   registerSchema,
+  updatePreferencesSchema,
   updateProfileSchema,
+  usernameParamsSchema,
 } from "../schemas/user.schema.js";
 import { unauthorized, unprocessableEntity } from "../utils/errors.js";
 
@@ -52,6 +56,18 @@ export async function loginController(request, reply) {
 export async function updateProfileController(request, reply) {
   const input = validate(updateProfileSchema, request.body);
   const user = await updateProfile(getAuthUid(request), input);
+  return reply.code(200).send(user);
+}
+
+export async function updatePreferencesController(request, reply) {
+  const input = validate(updatePreferencesSchema, request.body);
+  const user = await updatePreferences(getAuthUid(request), input);
+  return reply.code(200).send(user);
+}
+
+export async function getUserByUsernameController(request, reply) {
+  const { username } = validate(usernameParamsSchema, request.params);
+  const user = await getUserByUsername(username);
   return reply.code(200).send(user);
 }
 

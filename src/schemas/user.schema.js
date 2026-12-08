@@ -28,12 +28,33 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Ingresa tu contraseña"),
 });
 
-
-export const updateProfileSchema = z.object({
-  username: z.string().trim().min(3).max(25).optional(),
-  profileDescription: z.string().trim().max(160).optional(),
-  avatarId: z.number().int().min(1).max(6).optional(),
+export const usernameParamsSchema = z.object({
+  username: z
+    .string()
+    .trim()
+    .min(3, "El usuario debe tener al menos 3 caracteres")
+    .max(25, "El usuario no puede superar 25 caracteres"),
 });
+
+export const preferencesSchema = z
+  .object({
+    language: z.enum(["es", "en", "it"]).optional(),
+    notificationsEnabled: z.boolean().optional(),
+    soundsEnabled: z.boolean().optional(),
+    ambienceEnabled: z.boolean().optional(),
+  })
+  .strict();
+
+export const updateProfileSchema = z
+  .object({
+    username: z.string().trim().min(3).max(25).optional(),
+    profileDescription: z.string().trim().max(160).optional(),
+    avatarId: z.number().int().min(1).max(6).optional(),
+    preferences: preferencesSchema.optional(),
+  })
+  .strict();
+
+export const updatePreferencesSchema = preferencesSchema;
 
 export const changeEmailSchema = z.object({
   email: z.email().max(254).toLowerCase(),

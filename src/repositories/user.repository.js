@@ -17,9 +17,12 @@ export const UserRepository = {
   findByAuthUidWithPassword(authUid) {
     return User.findOne({ authUid }).select("+passwordHash").lean();
   },
+
   // busqueda por usernameLower
   findByUsername(usernameLower) {
-    return User.findOne({ usernameLower }).select("+passwordHash").lean();
+    return User.findOne({ usernameLower })
+      .select("-passwordHash -email -terms")
+      .lean();
   },
 
   // Busqueda de identificador (email o username)
