@@ -4,20 +4,20 @@
 
 **Motor elegido:** MongoDB.
 
-MongoDB fue elegido por su modelo documental y su flexibilidad para representar datos jerárquicos propios de la aplicación Flowers. Permite guardar dentro de cada obsequio los datos necesarios de la flor y del remitente, de manera que la app puede mostrar el inventario y el detalle sin reconstruir constantemente relaciones complejas.
+MongoDB fue elegido por su modelo documental y su flexibilidad para representar datos jerárquicos propios de la aplicación Flowers. Permite guardar dentro de cada recuerdo de `keepsakes` los datos necesarios de la colocación y del remitente, mientras mantiene las flores en su colección maestra y relaciona el recuerdo mediante `flowerId`.
 
 El proyecto también mantiene datos reales en documentos JSON, tipos flexibles dentro de límites controlados y validación mediante esquemas Mongoose y `$jsonSchema`. Esto ofrece casi control total sobre la estructura y las restricciones de los datos, a la vez que permite evolucionar el modelo sin depender de tablas relacionales rígidas.
 
 **Datos y consultas que justifican la elección:**
 
-- El inventario de obsequios se consulta por usuario, fecha de recepción, ubicación y estado de favorito.
-- El detalle requiere mostrar en una sola operación la flor embebida, el remitente y el estado del obsequio.
-- El jardín necesita relacionar el usuario, una casilla y el obsequio plantado.
-- Las agregaciones permiten agrupar obsequios por flor y remitente, y combinar el jardín con sus obsequios mediante `$lookup`.
+- El inventario de recuerdos se consulta por usuario, fecha de recepción, ubicación y estado de favorito.
+- El detalle requiere resolver la flor referenciada y mostrar el remitente y el estado de ubicación del recuerdo.
+- El jardín se representa con `location: "garden"` y `placement.slot` dentro del mismo documento `keepsakes`; no usa una colección independiente.
+- Las agregaciones permiten agrupar recuerdos por flor y combinar los datos con el catálogo mediante `$lookup`.
 
 **Comparación concreta con una base relacional:**
 
-En una base relacional, el detalle del obsequio exigiría relaciones y consultas con varias tablas o múltiples `JOIN` para combinar usuario, obsequio, flor y remitente. En MongoDB, los datos que siempre se muestran juntos pueden embeberse en `obsequios`, mientras que el catálogo de flores y las relaciones de propiedad se mantienen mediante referencias. Así se reduce el trabajo de lectura para las pantallas de inventario y detalle, aunque se acepta cierta duplicación controlada de datos descriptivos.
+En una base relacional, el detalle del recuerdo exigiría relaciones y consultas con varias tablas o múltiples `JOIN` para combinar usuario, recuerdo, flor y remitente. En MongoDB, el remitente y la colocación se guardan embebidos en `keepsakes`, mientras que el catálogo de flores y la propiedad se mantienen mediante referencias.
 
 ---
 
@@ -30,9 +30,9 @@ El modelo contiene al menos las siguientes colecciones:
 | Colección | Propósito | Documento principal |
 |---|---|---|
 | `users` | Usuarios, perfil y configuración | Un usuario de la aplicación |
+| `usernames` | Relación entre nombre de usuario normalizado y UID | Un nombre de usuario |
 | `flowers` | Catálogo maestro de flores | Una flor disponible |
-| `obsequios` | Flores recibidas por un usuario | Un regalo con datos de la flor |
-| `gardens` | Ubicación de los obsequios plantados | Una casilla ocupada |
+| `keepsakes` | Flores recibidas por un usuario | Un recuerdo con referencia a su flor |
 
 ### Ejemplo JSON por colección
 
@@ -41,33 +41,27 @@ El modelo contiene al menos las siguientes colecciones:
 ```json
 {
   "_id": "ObjectId",
-  "role": "user",
+  "authUid": "seed-user-01",
   "username": "lucia.rios",
   "usernameLower": "lucia.rios",
+  "role": "user",
+  "passwordHash": "<hash Argon2>",
   "email": "lucia.rios@example.com",
-  "emailVerified": true,
-  "displayName": "Lucía",
-  "bio": "Cultivo flores y buenos momentos.",
-  "avatarId": "avatar-1",
-  "level": 1,
-  "xp": 0,
-  "stats": {
-    "memories": 1,
-    "inGarden": 1
+  "profileDescription": "Jardinero de demostración 1.",
+  "avatarId": 1,
+  "preferences": {
+    "language": "es",
+    "notificationsEnabled": true,
+    "soundsEnabled": true,
+    "ambienceEnabled": false
   },
-  "settings": {
-    "notifications": true,
-    "sounds": true,
-    "ambientMusic": false,
-    "language": "es"
-  },
+  "progress": { "xpTotal": 0 },
   "terms": {
     "version": "1.2",
-    "acceptedAt": "2026-11-29T00:00:00.000Z"
+    "acceptedAt": "2026-01-01T12:00:00.000Z"
   },
-  "lastLoginAt": null,
-  "createdAt": "2026-11-30T00:00:00.000Z",
-  "updatedAt": "2026-11-30T00:00:00.000Z"
+  "createdAt": "2026-01-01T12:00:00.000Z",
+  "updatedAt": "2026-01-01T12:00:00.000Z"
 }
 ```
 
@@ -85,7 +79,18 @@ db.users.updateOne(
 
 La versión vigente de los términos y la política de privacidad es la **1.2**, publicada en [FlowersApp — Términos y Política de Privacidad](https://flowersapp-terminos.vercel.app/). El backend registra esa versión y la fecha en que cada usuario la aceptó.
 
-> Completar con el tipo real de `_id` y explicar los campos calculados o derivados.
+`_id` es un `ObjectId`. `usernameLower` se deriva del nombre normalizado y se
+mantiene como índice único para búsquedas sin distinguir mayúsculas.
+
+#### `usernames`
+
+```json
+{
+  "_id": "lucia.rios",
+  "uid": "seed-user-01",
+  "createdAt": "2026-01-01T12:00:00.000Z"
+}
+```
 
 #### `flowers`
 
@@ -93,58 +98,37 @@ La versión vigente de los términos y la política de privacidad es la **1.2**,
 {
   "_id": "ObjectId",
   "slug": "rosa-roja",
-  "name": {
-    "es": "Rosa roja",
-    "en": "Red rose"
-  },
-  "imageUrl": "/images/flowers/rosa-roja.webp",
-  "badge": "romance",
-  "order": 1,
-  "isActive": true,
-  "createdAt": "2026-11-30T00:00:00.000Z",
-  "updatedAt": "2026-11-30T00:00:00.000Z"
+  "name": "Rosa roja",
+  "nameLower": "rosa roja",
+  "accentColor": "#D94A64",
+  "imagePath": "/images/flowers/rosa-roja.webp",
+  "spritePath": "/images/flowers/rosa-roja-sprite.webp",
+  "assetVersion": 1,
+  "imageResizeMode": "contain",
+  "active": true,
+  "createdAt": "2026-01-01T12:00:00.000Z",
+  "updatedAt": "2026-01-01T12:00:00.000Z"
 }
 ```
 
-#### `obsequios`
+#### `keepsakes`
 
 ```json
 {
   "_id": "ObjectId",
-  "ownerId": "ObjectId",
-  "flower": {
-    "flowerId": "ObjectId",
-    "slug": "rosa-roja",
-    "name": {
-      "es": "Rosa roja",
-      "en": "Red rose"
-    },
-    "imageUrl": "/images/flowers/rosa-roja.webp",
-    "badge": "romance"
-  },
+  "userId": "ObjectId",
+  "flowerId": "ObjectId",
+  "titleSnapshot": "Rosa roja",
   "message": "Que esta flor te recuerde cuánto te aprecio.",
   "sender": {
-    "uid": null,
-    "name": "Clara Méndez",
-    "avatarId": "avatar-1"
+    "uid": "seed-sender-01",
+    "displayName": "Remitente 1",
+    "avatarId": 1,
+    "avatarPath": null
   },
-  "receivedAt": "2026-11-29T00:00:00.000Z",
-  "isFavorite": true,
-  "location": "garden"
-}
-```
-
-#### `gardens`
-
-```json
-{
-  "_id": "ObjectId",
-  "ownerId": "ObjectId",
-  "slot": 1,
-  "obsequioId": "ObjectId",
-  "plantedAt": "2026-11-29T00:00:00.000Z",
-  "createdAt": "2026-11-30T00:00:00.000Z",
-  "updatedAt": "2026-11-30T00:00:00.000Z"
+  "receivedAt": "2026-01-01T12:00:00.000Z",
+  "favorite": true,
+  "location": "inventory"
 }
 ```
 
@@ -153,14 +137,13 @@ La versión vigente de los términos y la política de privacidad es la **1.2**,
 ```mermaid
 flowchart LR
     U[users]
+    N[usernames]
     F[flowers]
-    O[obsequios]
-    G[gardens]
+    K[keepsakes]
 
-    U -->|ownerId| O
-    F -->|referencia/flower.flowerId| O
-    U -->|ownerId| G
-    O -->|obsequioId| G
+    U -->|authUid| N
+    U -->|userId| K
+    F -->|flowerId| K
 ```
 
 
@@ -172,40 +155,38 @@ flowchart LR
 
 | Dato embebido | Motivo |
 |---|---|
-| `obsequio.flower` | El catálogo `flowers` define la flor maestra, pero se embeber en el obsequio una copia de los datos visibles (`flowerId`, `slug`, nombre, imagen y badge). Así, el inventario y el detalle pueden mostrar la información de la flor sin consultar otra colección en cada lectura. |
-| `obsequio.sender` | Mantiene junto el remitente y los datos usados por la tarjeta del obsequio, como nombre y avatar. |
-| Contadores dentro de `users.stats` | Los campos `memories` e `inGarden` se mantienen como contadores calculados y no se duplica el arreglo completo de obsequios. Esto permite mostrar rápidamente el resumen del perfil sin cargar todos los documentos relacionados. |
+| `keepsake.sender` | Mantiene en el recuerdo los datos de remitente y avatar usados por la tarjeta. |
+| `keepsake.placement` | Guarda el slot y la fecha de plantado junto al recuerdo; solo se usa en `home` y `garden`. |
 
 ### Datos referenciados
 
 | Referencia | Motivo |
 |---|---|
-| `obsequio.ownerId -> users._id` | Cada obsequio pertenece a un usuario |
-| `obsequio.flower.flowerId -> flowers._id` | Evita duplicar el registro maestro de la flor |
-| `garden.ownerId -> users._id` | Asocia cada casilla al jardín del usuario |
-| `garden.obsequioId -> obsequios._id` | Permite identificar el regalo plantado |
+| `keepsake.userId -> users._id` | Cada recuerdo reclamado pertenece a un usuario; los obsequios pendientes pueden tenerlo nulo. |
+| `keepsake.flowerId -> flowers._id` | Relaciona el recuerdo con la flor del catálogo. |
+| `usernames.uid -> users.authUid` | Permite resolver el usuario a partir del identificador de autenticación. |
 
 **Justificación general:**
 
-Las pantallas de inventario, detalle y jardín leen juntas la información del obsequio, la flor embebida y el estado de ubicación o favorito. Por eso estos datos se conservan dentro de `obsequios`. `flowers` permanece como catálogo maestro para evitar crear duplicados de catálogo y conservar el identificador de referencia; `users` controla la propiedad y el perfil. El usuario y el jardín se referencian porque sus documentos tienen vida propia y pueden cambiar sin obligar a actualizar todos los obsequios. Los datos descriptivos copiados pueden sincronizarse al consultar o plantar el obsequio, mientras que las relaciones por identificador se usan para actualizaciones y agregaciones.
+`flowers` es el catálogo maestro y `keepsakes` conserva la propiedad, estado y referencia al catálogo. La ubicación del recuerdo diferencia inventario, hogar y jardín; no hay una colección independiente de jardines.
 
 ---
 
 ## 4. Esquema y validación
 
-Se aplican validadores `$jsonSchema` a las cuatro colecciones mediante `database/seed/seed.js` y esquemas Mongoose.
+Se aplican validadores `$jsonSchema` a las cuatro colecciones mediante `database/ensureSchemas.js`, invocado por la carga y por `database/applySchemas.js`.
 
-- Archivos de esquema: [database/schema/](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/schema)
-- Validadores: [database/seed/seed.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/seed/seed.js)
-- Esquema alternativo/compartido: [database/schema/validators.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/schema/validators.js)
+- Esquemas: [database/schemas/](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/schemas)
+- Aplicación de validadores: [database/ensureSchemas.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/ensureSchemas.js)
+- Modelos Mongoose: [src/models/](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/src/models)
 - Prueba de inserción inválida: [database/queries/09-insert-invalido.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/queries/09-insert-invalido.js)
 
 Campos obligatorios, tipos y restricciones principales:
 
-- `users`: usuario, correo, hash de contraseña, nivel, XP, estadísticas, preferencias y términos.
-- `flowers`: `slug`, nombres en español e inglés e imagen.
-- `obsequios`: propietario, flor embebida, remitente, fecha, favorito y ubicación permitida.
-- `gardens`: propietario, casilla entre 1 y 12 y obsequio.
+- `users`: UID de autenticación, nombre normalizado, hash, preferencias, progreso y aceptación de términos.
+- `usernames`: nombre normalizado como `_id` y UID de autenticación.
+- `flowers`: slug, nombre, color, rutas de recursos y estado activo.
+- `keepsakes`: usuario y flor referenciados, título, remitente, fecha, favorito y ubicación.
 
 ### Evidencia de rechazo
 
@@ -219,51 +200,37 @@ Captura del resultado:
 
 ![Inserciones inválidas rechazadas](./img/invalid-query.png)
 
-Validaciones visuales de las colecciones:
+Validaciones visuales disponibles:
 
 ![Validación de flores](./img/flowers-validation.png)
 
 ![Validación de usuarios](./img/users-validation.png)
 
-![Validación de obsequios](./img/obsequios-validation.png)
-
-![Validación de jardines](./img/garden-validation.png)
+![Validación de recuerdos](./img/obsequios-validation.png)
 
 **Campos clave probados:**
 
 - `location` solo acepta `inventory`, `home` o `garden`; se rechaza el valor `balcon`.
 - `receivedAt` debe almacenarse como fecha BSON y no como texto.
-- `slot` debe ser un entero entre `1` y `12`; se rechaza la casilla `13`.
-- `username` debe tener al menos 3 caracteres, el correo debe tener formato válido y `displayName` no puede superar 16 caracteres.
+- `placement.slot` debe estar entre `1` y `8` cuando `location` es `garden`.
+- Los usuarios tienen nombre de 3 a 25 caracteres y rol `user` o `admin`.
 
 **Acciones MongoDB resultantes:**
 
-- Los intentos inválidos por Mongoose y por inserción directa de MongoDB muestran `RECHAZADO`.
-- Las reglas actúan tanto en la aplicación como en la colección, por lo que no basta con omitir Mongoose.
-- Si una inserción llega a aceptarse, el script la elimina inmediatamente para no dejar datos de prueba inválidos.
+- La inserción directa incompleta debe ser rechazada por el validador de MongoDB con el código 121.
+- Si la inserción se acepta, el script la elimina y falla para señalar que falta aplicar el validador.
 
 ---
 
 ## 5. Datos de prueba
 
-El script idempotente carga datos realistas:
+El script idempotente de [database/seed/seed.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/seed/seed.js) carga al menos 10 documentos en cada colección:
 
+- 10 usuarios en `users` y sus relaciones de nombre en `usernames`.
 - 10 flores en `flowers`.
-- 10 usuarios en `users`.
-- 10 obsequios relacionados en `obsequios`.
-- 10 entradas en `gardens`.
+- 10 recuerdos relacionados en `keepsakes`.
 
-Archivo principal:
-
-- [database/seed/seed.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/seed/seed.js)
-- [database/seed/flowers.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/seed/flowers.js)
-- [database/seed/users.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/seed/users.js)
-- [database/seed/obsequios.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/seed/obsequios.js)
-- [database/seed/garden.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/seed/garden.js)
-
-El script usa índices únicos y actualiza o reemplaza los registros de prueba para evitar duplicados. Las relaciones se construyen con los documentos reales: cada obsequio pertenece a uno de los 10 usuarios, conserva la referencia de su flor embebida y puede aparecer en una casilla del jardín del propietario. La carga también sincroniza las estadísticas `memories` e `inGarden` después de crear los obsequios y jardines.
-
-Las ejecuciones repetidas fueron comprobadas: al volver a ejecutar `npm run seed`, los datos principales siguen asociados entre sí y no generan duplicados gracias a las claves únicas y a la limpieza/reemplazo controlado de la colección `gardens`.
+Cada documento de seed tiene un ID estable y se inserta o reemplaza por ese ID, de modo que repetir `npm run seed` no duplica el conjunto. Los registros ajenos a esos IDs no se eliminan. La contraseña predeterminada de las cuentas de demostración es `Flowers123!`; se puede cambiar con `SEED_DEMO_PASSWORD` en `.env`.
 
 Capturas de carga:
 
@@ -283,35 +250,36 @@ Capturas de carga:
 
 | Pantalla | Operación | Script | Resultado/captura |
 |---|---|---|---|
-| Login | Buscar usuario, verificar contraseña y actualizar `lastLoginAt` | `npm run q:login` | ![Login](./img/login-query.png) |
-| Registro | Crear cuenta y comprobar que el nombre de usuario no esté duplicado | `npm run q:register` | Captura pendiente: ejecutar el script y guardar el resultado como `docs/img/register-query.png` |
-| Inventario | Listar, ordenar y filtrar obsequios | `npm run q:inventario` | ![Inventario](./img/inventario-query.png) |
-| Detalle de flor | Buscar un obsequio por ID | `npm run q:detalle` | ![Detalle](./img/detalle-flor-query.png) |
-| Favoritos | Actualizar `isFavorite` | `npm run q:favorito` | ![Favorito](./img/favorito-query.png) |
-| Jardín | Plantar un obsequio, verificar la casilla y actualizar estadísticas | `npm run q:plantar` | Captura pendiente: no hay una imagen disponible en `docs/img` |
-| Jardín | Quitar un obsequio y actualizar estadísticas | `npm run q:quitar` | ![Quitar del jardín](./img/quitar-flor-query.png) |
-| Inventario o resumen | Agregación por tipo de flor, `$lookup` de jardín y agrupación de remitentes | `npm run q:agregacion` | ![Agregación](./img/agregaciom-query.png) |
+| Login | Buscar usuario y verificar el hash Argon2 | `npm run q:login` | ![Login](./img/login-query.png) |
+| Registro | Crear cuenta de consulta y comprobar el índice único | `npm run q:register` | Ejecuta el script para ver el resultado |
+| Inventario | Listar recuerdos del usuario y resolver sus flores | `npm run q:inventario` | ![Inventario](./img/inventario-query.png) |
+| Detalle | Buscar un recuerdo y poblar su flor | `npm run q:detalle` | ![Detalle](./img/detalle-flor-query.png) |
+| Favorito | Cambiar el favorito y restaurar el valor anterior | `npm run q:favorito` | ![Favorito](./img/favorito-query.png) |
+| Jardín | Plantar un recuerdo temporalmente en un slot disponible | `npm run q:plantar` | Ejecuta el script para ver el resultado |
+| Jardín | Retirar temporalmente un recuerdo del jardín | `npm run q:quitar` | ![Quitar del jardín](./img/quitar-flor-query.png) |
+| Agregación | Agrupar recuerdos por flor y calcular favoritos | `npm run q:agregacion` | ![Agregación](./img/agregaciom-query.png) |
+| Validación | Insertar un documento incompleto para comprobar el validador | `npm run q:invalido` | ![Inserciones inválidas rechazadas](./img/invalid-query.png) |
+| Índices | Ejecutar `explain()` sobre el inventario | `npm run q:explain` | ![Explain antes y después](./img/explain-query.png) |
 
 ### Operaciones CRUD incluidas
 
-- **Crear:** registro de usuario y plantado de obsequio.
+- **Crear:** registro de demostración y plantado temporal de un recuerdo.
 - **Leer:** login, inventario, detalle y consultas agregadas.
-- **Actualizar:** favorito, último acceso y ubicación del obsequio.
-- **Eliminar:** quitar un obsequio del jardín.
+- **Actualizar:** favorito y ubicación; cada script restaura el valor previo.
+- **Validar:** confirmar que el servidor rechaza documentos inválidos.
 
 ### Agregaciones
 
 El script [database/queries/08-agregacion.js](/home/xcr1s/Escritorio/Visual%20Studio/FlowersBackend/database/queries/08-agregacion.js) incluye:
 
-- `$match` y `$group`.
-- `$lookup`.
-- Segunda agrupación global por remitente.
+- `$match` y `$group` para contar recuerdos y favoritos por flor.
+- `$lookup` a `flowers` para recuperar el nombre y slug del catálogo.
 
 ### Capturas disponibles
 
 #### Registro
 
-La consulta verifica disponibilidad con `usernameLower`, elimina previamente el usuario de demostración si existe y crea `nuevo_jardinero`. Después intenta crear el mismo usuario otra vez para comprobar que el índice único rechaza el duplicado.
+La consulta crea o reemplaza `consulta.nueva` con un ID de demostración estable y luego intenta insertar el mismo nombre con otro ID para comprobar que el índice único rechaza el duplicado.
 
 <!-- Insertar aquí después de ejecutar y guardar la captura: ![Consulta de registro](./img/register-query.png) -->
 
@@ -354,27 +322,26 @@ npm run q:explain
 | `usernameLower: 1` | `users` | Buscar usuario al iniciar sesión | Único |
 | `email: 1` | `users` | Validar correo disponible o localizar cuenta | Único |
 | `slug: 1` | `flowers` | Buscar una flor por identificador | Único |
-| `ownerId: 1, receivedAt: -1` | `obsequios` | Inventario ordenado por regalos recientes | Compuesto |
-| `ownerId: 1, isFavorite: 1, receivedAt: -1` | `obsequios` | Listar favoritos recientes | Compuesto |
-| `ownerId: 1, location: 1` | `obsequios` | Separar inventario, casa y jardín | Compuesto |
-| `ownerId: 1, slot: 1` | `gardens` | Buscar la casilla de un usuario | Único compuesto |
-| `obsequioId: 1` | `gardens` | Evitar plantar el mismo obsequio dos veces | Único |
+| `userId: 1, location: 1, receivedAt: -1` | `keepsakes` | Inventario por usuario y ubicación, recientes primero | Compuesto |
+| `userId: 1, favorite: 1, receivedAt: -1` | `keepsakes` | Listar favoritos recientes | Compuesto |
+| `userId: 1, placement.slot: 1` | `keepsakes` | Evitar ocupar el mismo slot del jardín | Único parcial |
+| `userId: 1, location: 1` | `keepsakes` | Mantener un solo recuerdo en el hogar | Único parcial |
+| `claimToken: 1` | `keepsakes` | Buscar reclamos pendientes | Único parcial |
 
 ### Evidencia con `explain()`
 
-Se registró el resultado con 10 documentos en `obsequios`.
+La consulta se ejecuta sobre `keepsakes` y sus índices definidos en el modelo.
 
 | Consulta | Plan antes | Documentos antes | Plan después | Documentos después | Índice creado |
 |---|---|---:|---|---:|---|
-| Recientes | `SORT > COLLSCAN` | 10 | `LIMIT > FETCH > IXSCAN` | 1 | `ownerId_1_receivedAt_-1` |
-| Favoritos | `SORT > COLLSCAN` | 10 | `FETCH > IXSCAN` | 1 | `ownerId_1_isFavorite_1_receivedAt_-1` |
+| Inventario reciente | `SORT > COLLSCAN` | Depende de la base | `FETCH > IXSCAN` si el índice aplica | Depende de la base | `userId_1_location_1_receivedAt_-1` |
 
 - Tiempo reportado antes: 0 ms para ambas consultas.
 - Tiempo reportado después: 1 ms para ambas consultas.
 - Documentos devueltos: 1 para cada consulta en la base actual.
 - Claves de índice examinadas después: 1 para cada consulta.
 
-Para ambas consultas se pasó de un recorrido completo de colección con ordenamiento (`COLLSCAN`) a una búsqueda indexada (`IXSCAN`). Este resultado muestra una reducción de 10 a 1 documento examinados por consulta.
+El plan y las métricas dependen del tamaño y contenido de la base. El script imprime la salida completa de `explain("executionStats")` para que se pueda verificar el índice usado en el entorno actual.
 
 Captura:
 
@@ -386,7 +353,7 @@ Captura:
 
 ### Requisitos
 
-- Node.js 18 o superior.
+- Node.js 20.6 o superior (los scripts usan `node --env-file`).
 - Cuenta o instancia de MongoDB.
 - Dependencias del proyecto instaladas.
 
@@ -435,9 +402,9 @@ npm run q:explain
 
 ### Resultados esperados
 
-- 
-- 
-- 
+- `npm run seed` aplica los validadores y carga 10 documentos relacionados en cada una de las cuatro colecciones.
+- Al repetir `npm run seed`, cada colección conserva los mismos 10 documentos de seed y no se duplican.
+- Las consultas de favorito y jardín restauran los cambios temporales; `q:register` mantiene un usuario de demostración estable.
 
 ---
 
