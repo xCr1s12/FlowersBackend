@@ -128,7 +128,11 @@ mantiene como índice único para búsquedas sin distinguir mayúsculas.
   },
   "receivedAt": "2026-01-01T12:00:00.000Z",
   "favorite": true,
-  "location": "inventory"
+  "location": "garden",
+  "placement": {
+    "slot": 1,
+    "placedAt": "2026-01-01T12:00:00.000Z"
+  }
 }
 ```
 
@@ -162,7 +166,7 @@ flowchart LR
 
 | Referencia | Motivo |
 |---|---|
-| `keepsake.userId -> users._id` | Cada recuerdo reclamado pertenece a un usuario; los obsequios pendientes pueden tenerlo nulo. |
+| `keepsake.userId -> users._id` | Cada recuerdo reclamado pertenece a un usuario; los recuerdos pendientes pueden tenerlo nulo. |
 | `keepsake.flowerId -> flowers._id` | Relaciona el recuerdo con la flor del catálogo. |
 | `usernames.uid -> users.authUid` | Permite resolver el usuario a partir del identificador de autenticación. |
 
@@ -206,7 +210,7 @@ Validaciones visuales disponibles:
 
 ![Validación de usuarios](./img/users-validation.png)
 
-![Validación de recuerdos](./img/obsequios-validation.png)
+![Validación de recuerdos](./img/keepsakes-validation.png)
 
 **Campos clave probados:**
 
@@ -240,9 +244,9 @@ Capturas de carga:
 
 ![Carga de usuarios](./img/user-seed.png)
 
-![Carga de obsequios](./img/obsequios-seed.png)
+![Carga de recuerdos](./img/keepsakes-seed.png)
 
-![Carga de jardines](./img/garden-seed.png)
+![Carga de recuerdos ubicados en el jardín](./img/keepsake-garden-seed.png)
 ---
 
 ## 6. Consultas
@@ -291,7 +295,7 @@ La consulta crea o reemplaza `consulta.nueva` con un ID de demostración estable
 
 ![Consulta de inventario](./img/inventario-query.png)
 
-#### Detalle del obsequio
+#### Detalle del recuerdo
 
 ![Consulta de detalle](./img/detalle-flor-query.png)
 
@@ -425,8 +429,8 @@ npm run q:explain
 
 ### Correcciones realizadas
 
-- Se detectó y corrigió la falla `E11000 duplicate key` de la colección `gardens` al repetir el seed.
-- Se hizo que la carga elimine y reinserté los jardines de prueba asociados a los usuarios y obsequios semilla.
+- Se confirmó que el modelo no utiliza una colección independiente para ubicaciones de jardín; estas se representan mediante `location: "garden"` y `placement.slot` en `keepsakes`.
+- Se hizo que la carga use reemplazos por ID estable para que los recuerdos de prueba puedan repetirse sin duplicados.
 - Se estructuró el informe con las siete áreas exigidas por la rúbrica y se enlazaron las capturas existentes.
 - Se añadieron descripciones de embebido, referencias, validación y repetibilidad.
 
