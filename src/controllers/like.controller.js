@@ -2,6 +2,7 @@ import {
   countLikesReceivedByUser,
   createLike as createLikeService,
   deleteLike as deleteLikeService,
+  deleteUserLike as deleteUserLikeService,
   getUserLikeStatus as getUserLikeStatusService,
 } from "../services/like.service.js";
 import {
@@ -35,6 +36,12 @@ export async function createLikeController(request, reply) {
 export async function deleteLikeController(request, reply) {
   const { id } = validate(likeIdParamsSchema, request.params);
   await deleteLikeService(id, getAuthenticatedUserId(request));
+  return reply.code(204).send();
+}
+
+export async function deleteUserLikeController(request, reply) {
+  const { id } = validate(userLikeStatusParamsSchema, request.params);
+  await deleteUserLikeService(id, getAuthenticatedUserId(request));
   return reply.code(204).send();
 }
 

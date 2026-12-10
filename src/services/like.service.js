@@ -22,6 +22,15 @@ export async function deleteLike(id, userId) {
   return deletedLike;
 }
 
+export async function deleteUserLike(targetId, userId) {
+  if (!userId) throw unauthorized();
+
+  const deletedLike = await likeRepository.deleteUserLike(targetId, userId);
+  if (!deletedLike) throw notFound("Like no encontrado");
+
+  return deletedLike;
+}
+
 export async function countLikesReceivedByUser(userId) {
   if (!userId) throw unauthorized();
 

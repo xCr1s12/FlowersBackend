@@ -13,6 +13,14 @@ export const likeRepository = {
     }).lean();
   },
 
+  async deleteUserLike(targetId, userId) {
+    return Like.findOneAndDelete({
+      targetType: "user",
+      targetId,
+      userId,
+    }).lean();
+  },
+
   async countLikes(targetType = "user", targetId) {
     return Like.countDocuments({ targetType, targetId });
   },
