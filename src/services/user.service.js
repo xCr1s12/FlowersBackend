@@ -65,6 +65,7 @@ export async function getUserByUsername(username) {
   } = user;
 
   return {
+    id: user._id.toString(),
     username: userUsername,
     profileDescription,
     avatarId,

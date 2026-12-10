@@ -27,3 +27,9 @@ export async function countLikesReceivedByUser(userId) {
 
   return likeRepository.countLikes("user", userId);
 }
+
+export async function getUserLikeStatus(userId, targetId) {
+  if (!userId) throw unauthorized();
+
+  return likeRepository.getUserLikeStatus(targetId, userId);
+}

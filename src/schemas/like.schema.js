@@ -6,6 +6,10 @@ export const likeIdParamsSchema = z.object({
   id: objectId,
 });
 
+export const userLikeStatusParamsSchema = z.object({
+  id: objectId,
+});
+
 export const createLikeSchema = z
   .object({
     targetType: z.enum(["garden", "keepsake", "user"]),

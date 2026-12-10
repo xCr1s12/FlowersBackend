@@ -2,10 +2,12 @@ import {
   countLikesReceivedByUser,
   createLike as createLikeService,
   deleteLike as deleteLikeService,
+  getUserLikeStatus as getUserLikeStatusService,
 } from "../services/like.service.js";
 import {
   createLikeSchema,
   likeIdParamsSchema,
+  userLikeStatusParamsSchema,
 } from "../schemas/like.schema.js";
 import { unauthorized, unprocessableEntity } from "../utils/errors.js";
 
@@ -39,4 +41,13 @@ export async function deleteLikeController(request, reply) {
 export async function countReceivedLikesController(request, reply) {
   const count = await countLikesReceivedByUser(getAuthenticatedUserId(request));
   return reply.code(200).send({ count });
+}
+
+export async function getUserLikeStatusController(request, reply) {
+  const { id } = validate(userLikeStatusParamsSchema, request.params);
+  const status = await getUserLikeStatusService(
+    getAuthenticatedUserId(request),
+    id,
+  );
+  return reply.code(200).send(status);
 }
