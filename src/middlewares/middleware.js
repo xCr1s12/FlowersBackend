@@ -28,9 +28,9 @@ export default function registerAuthMiddleware(app, jwtSecret) {
   });
 
   app.decorate("requireAdmin", async (request) => {
-    if (request.authUser?.role !== "admin") {
-      throw forbidden("Se requiere permiso de administrador");
-    }
+    if (request.authUser?.role === "admin") return;
+    if (request.authFlorist?.permissions === "high") return;
+    throw forbidden("Se requiere rol admin o rango high de florería");
   });
 
   app.addHook("onRequest", async (request) => {
