@@ -1,7 +1,11 @@
 import { keepsakeController } from "../controllers/keepsake.controller.js";
 
 export default async function keepsakeRoutes(app) {
-  app.post("/florist", keepsakeController.createFromFlorist);
+  app.post(
+    "/florist",
+    { preHandler: app.requireFloristKeepsakePermission },
+    keepsakeController.createFromFlorist,
+  );
   app.post("/", keepsakeController.create);
   app.post("/claim", keepsakeController.claim);
   app.get("/", keepsakeController.list);

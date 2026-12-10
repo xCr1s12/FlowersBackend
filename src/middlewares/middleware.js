@@ -1,5 +1,6 @@
 import jwt from "@fastify/jwt";
 import { UserRepository } from "../repositories/user.repository.js";
+import { FloristRepository } from "../repositories/florist.repository.js";
 import { forbidden, HttpError, unauthorized } from "../utils/errors.js";
 
 export default function registerAuthMiddleware(app, jwtSecret) {
@@ -8,11 +9,22 @@ export default function registerAuthMiddleware(app, jwtSecret) {
     await request.jwtVerify();
 
     const authUid = request.user?.authUid ?? request.user?.sub;
-    const user = authUid ? await UserRepository.findByUid(authUid) : null;
-    if (!user) {
-      throw unauthorized();
+    if (request.user?.identity === "florist") {
+      const florist = authUid ? await FloristRepository.findByUid(authUid) : null;
+      if (!florist) throw unauthorized();
+      request.authFlorist = florist;
+    } else {
+      const user = authUid ? await UserRepository.findByUid(authUid) : null;
+      if (!user) throw unauthorized();
+      request.authUser = user;
     }
-    request.authUser = user;
+  });
+
+  app.decorate("requireFloristKeepsakePermission", async (request) => {
+    const permission = request.authFlorist?.permissions;
+    if (!["mid", "high"].includes(permission)) {
+      throw forbidden("Se requiere rango mid o high para crear obsequios");
+    }
   });
 
   app.decorate("requireAdmin", async (request) => {
