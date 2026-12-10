@@ -2,6 +2,10 @@ import { userSchemaValidator } from "./schemas/user.js";
 import { usernameSchemaValidator } from "./schemas/username.js";
 import { flowerSchemaValidator } from "./schemas/flower.js";
 import { keepsakeSchemaValidator } from "./schemas/keepsake.js";
+import { friendshipSchemaValidator } from "./schemas/friendship.js";
+import { likeSchemaValidator } from "./schemas/like.js";
+import { conversationSchemaValidator } from "./schemas/conversation.js";
+import { messageSchemaValidator } from "./schemas/message.js";
 import { floristSchemaValidator } from "./schemas/florist.js";
 
 const collections = [
@@ -10,6 +14,10 @@ const collections = [
   { name: "usernames", validator: usernameSchemaValidator },
   { name: "flowers", validator: flowerSchemaValidator },
   { name: "keepsakes", validator: keepsakeSchemaValidator },
+  { name: "friendships", validator: friendshipSchemaValidator },
+  { name: "likes", validator: likeSchemaValidator },
+  { name: "conversations", validator: conversationSchemaValidator },
+  { name: "messages", validator: messageSchemaValidator },
 ];
 
 export async function ensureDatabaseSchemas(db) {

@@ -1,0 +1,31 @@
+export const conversationSchemaValidator = {
+  $jsonSchema: {
+    bsonType: "object",
+    required: ["participantIds", "participantKey", "lastMessage"],
+    properties: {
+      _id: { bsonType: "objectId" },
+      participantIds: {
+        bsonType: "array",
+        minItems: 2,
+        maxItems: 2,
+        uniqueItems: true,
+        items: { bsonType: "objectId" },
+      },
+      participantKey: {
+        bsonType: "string",
+        pattern: "^[a-fA-F0-9]{24}_[a-fA-F0-9]{24}$",
+      },
+      lastMessage: {
+        bsonType: "object",
+        required: ["senderId", "text", "sentAt"],
+        properties: {
+          senderId: { bsonType: ["objectId", "null"] },
+          text: { bsonType: "string", maxLength: 2000 },
+          sentAt: { bsonType: ["date", "null"] },
+        },
+      },
+      createdAt: { bsonType: "date" },
+      updatedAt: { bsonType: "date" },
+    },
+  },
+};
