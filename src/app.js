@@ -5,6 +5,7 @@ import userRoutes from "./routes/user.routes.js";
 import keepsakeRoutes from "./routes/keepsake.routes.js";
 import flowerRoutes from "./routes/flower.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import likeRoutes from "./routes/like.routes.js";
 
 export function createApp() {
   const jwtSecret = process.env.JWT_SECRET;
@@ -27,6 +28,7 @@ export function createApp() {
   app.register(keepsakeRoutes, { prefix: "/keepsakes" });
   app.register(flowerRoutes, { prefix: "/flowers" });
   app.register(adminRoutes, { prefix: "/admin" });
+  app.register(likeRoutes, { prefix: "/likes" });
 
   return app;
 }
