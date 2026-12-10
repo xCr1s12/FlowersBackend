@@ -155,7 +155,7 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 | `/users` | Consultar usuario por nombre y gestionar perfil, preferencias, correo y contraseña. |
 | `/flowers` | Listar y consultar flores; `GET /` y `GET /:slug` son públicos. |
 | `/keepsakes` | Crear, reclamar, consultar y gestionar recuerdos, favoritos y ubicación. |
-| `/admin` | Administración de flores; requiere una cuenta con rol de administrador. |
+| `/admin` | Administración de flores; requiere rol `admin` o una cuenta de florería con permiso `high`. |
 
 ## Comandos disponibles
 
