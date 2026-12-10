@@ -145,6 +145,9 @@ FlowersBackend/
 Todas las rutas de negocio requieren autenticación JWT salvo que se indique lo
 contrario.
 
+Los JWT emitidos al registrarse o iniciar sesión expiran a los 7 días. Si el
+token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
+
 | Prefijo | Funcionalidad |
 |---|---|
 | `GET /health` | Verificar disponibilidad; público. |

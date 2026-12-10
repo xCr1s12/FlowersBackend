@@ -116,6 +116,8 @@ Aplicación móvil
 | Privado | `DELETE /keepsakes/:id` | Eliminar un recuerdo propio. |
 | Administrador | `POST /admin/flowers` | Crear una flor en el catálogo. |
 
+Los JWT emitidos al registrarse o iniciar sesión expiran a los 7 días.
+
 Las rutas privadas usan `Authorization: Bearer <token>`. La protección predeterminada se aplica en `onRequest`, salvo en las rutas marcadas con `public: true`. El endpoint administrativo exige además `role: "admin"`.
 
 ## Ubicación y despliegue
