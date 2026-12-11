@@ -156,6 +156,7 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 | `/flowers` | Listar y consultar flores; `GET /` y `GET /:slug` son públicos. |
 | `/keepsakes` | Crear, reclamar, consultar y gestionar recuerdos, favoritos y ubicación. |
 | `/friendships` | Crear solicitudes de amistad y aceptar o bloquear relaciones. |
+| `/conversations` | Crear o recuperar una conversación entre dos usuarios. |
 | `/admin` | Administración de flores; requiere rol `admin` o una cuenta de florería con permiso `high`. |
 
 ### Amistades
@@ -166,6 +167,18 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
   de los participantes puede bloquear la relación.
 - `DELETE /friendships/:id` elimina la solicitud o amistad. Solo puede hacerlo
   uno de sus participantes; responde `204` si se eliminó correctamente.
+
+### Conversaciones
+
+- `POST /conversations` crea o recupera una conversación con
+  `{ "participantId": "<id de usuario>" }`. Responde `201` al crearla y `200`
+  si ya existía.
+- `GET /conversations/:id/messages` devuelve los mensajes visibles para el
+  participante autenticado.
+- `DELETE /conversations/:id` borra el chat solo para el usuario autenticado:
+  guarda su `deletedBeforeTimestamp` y no elimina mensajes ni afecta al otro
+  participante. Al volver a consultar los mensajes, solo se muestran los
+  creados después de ese momento. Responde `204` si se actualizó.
 
 ## Comandos disponibles
 

@@ -7,6 +7,7 @@ import flowerRoutes from "./routes/flower.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
 import likeRoutes from "./routes/like.routes.js";
 import friendshipRoutes from "./routes/friendship.routes.js";
+import conversationRoutes from "./routes/conversation.routes.js";
 
 export function createApp() {
   const jwtSecret = process.env.JWT_SECRET;
@@ -31,6 +32,7 @@ export function createApp() {
   app.register(adminRoutes, { prefix: "/admin" });
   app.register(likeRoutes, { prefix: "/likes" });
   app.register(friendshipRoutes, { prefix: "/friendships" });
+  app.register(conversationRoutes, { prefix: "/conversations" });
 
   return app;
 }

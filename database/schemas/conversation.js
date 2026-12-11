@@ -1,7 +1,7 @@
 export const conversationSchemaValidator = {
   $jsonSchema: {
     bsonType: "object",
-    required: ["participantIds", "participantKey", "lastMessage"],
+    required: ["participantIds", "participants", "participantKey", "lastMessage"],
     properties: {
       _id: { bsonType: "objectId" },
       participantIds: {
@@ -10,6 +10,19 @@ export const conversationSchemaValidator = {
         maxItems: 2,
         uniqueItems: true,
         items: { bsonType: "objectId" },
+      },
+      participants: {
+        bsonType: "array",
+        minItems: 2,
+        maxItems: 2,
+        items: {
+          bsonType: "object",
+          required: ["userId", "deletedBeforeTimestamp"],
+          properties: {
+            userId: { bsonType: "objectId" },
+            deletedBeforeTimestamp: { bsonType: ["date", "null"] },
+          },
+        },
       },
       participantKey: {
         bsonType: "string",
