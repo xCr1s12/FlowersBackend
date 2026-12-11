@@ -16,3 +16,9 @@ export const createMessageSchema = z
       .max(2000, "El mensaje no puede superar 2000 caracteres"),
   })
   .strict();
+
+export const deleteMessageSchema = z
+  .object({
+    scope: z.enum(["me", "everyone"]),
+  })
+  .strict();

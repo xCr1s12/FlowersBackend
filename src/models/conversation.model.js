@@ -4,6 +4,11 @@ const { Schema, model } = mongoose;
 
 const lastMessageSchema = new Schema(
   {
+    messageId: {
+      type: Schema.Types.ObjectId,
+      ref: "Message",
+      default: null,
+    },
     senderId: {
       type: Schema.Types.ObjectId,
       ref: "User",
@@ -18,6 +23,10 @@ const lastMessageSchema = new Schema(
     sentAt: {
       type: Date,
       default: null,
+    },
+    isDeleted: {
+      type: Boolean,
+      default: false,
     },
   },
   { _id: false }

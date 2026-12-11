@@ -32,9 +32,11 @@ export const conversationSchemaValidator = {
         bsonType: "object",
         required: ["senderId", "text", "sentAt"],
         properties: {
+          messageId: { bsonType: ["objectId", "null"] },
           senderId: { bsonType: ["objectId", "null"] },
           text: { bsonType: "string", maxLength: 2000 },
           sentAt: { bsonType: ["date", "null"] },
+          isDeleted: { bsonType: "bool" },
         },
       },
       createdAt: { bsonType: "date" },

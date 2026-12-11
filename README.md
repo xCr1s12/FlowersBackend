@@ -157,6 +157,7 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 | `/keepsakes` | Crear, reclamar, consultar y gestionar recuerdos, favoritos y ubicación. |
 | `/friendships` | Crear solicitudes de amistad y aceptar o bloquear relaciones. |
 | `/conversations` | Crear o recuperar una conversación entre dos usuarios. |
+| `/messages` | Enviar mensajes y ocultarlos para uno o ambos participantes. |
 | `/admin` | Administración de flores; requiere rol `admin` o una cuenta de florería con permiso `high`. |
 
 ### Amistades
@@ -179,6 +180,15 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
   guarda su `deletedBeforeTimestamp` y no elimina mensajes ni afecta al otro
   participante. Al volver a consultar los mensajes, solo se muestran los
   creados después de ese momento. Responde `204` si se actualizó.
+
+### Mensajes
+
+- `POST /messages` envía un mensaje con `{ "conversationId": "<id>", "text": "..." }`.
+- `PATCH /messages/:id/deletion` recibe `{ "scope": "me" }` para ocultar el
+  mensaje al usuario autenticado, o `{ "scope": "everyone" }` para que su
+  remitente lo anule para ambos. La anulación conserva el mensaje en la base
+  de datos y el historial devuelve `isDeleted: true` con el texto
+  `Este mensaje fue eliminado`.
 
 ## Comandos disponibles
 

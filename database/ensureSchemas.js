@@ -32,6 +32,33 @@ export async function ensureDatabaseSchemas(db) {
       await db.createCollection(name, { validator });
       console.log(`Colección '${name}' creada con validador.`);
     } else {
+      if (name === "conversations") {
+        await db.collection(name).updateMany(
+          {
+            $or: [
+              { participants: { $exists: false } },
+              { participants: { $eq: [] } },
+            ],
+          },
+          [
+            {
+              $set: {
+                participants: {
+                  $map: {
+                    input: "$participantIds",
+                    as: "userId",
+                    in: {
+                      userId: "$$userId",
+                      deletedBeforeTimestamp: null,
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        );
+      }
+
       await db.command({ collMod: name, validator });
       console.log(`Validador actualizado en colección '${name}'.`);
     }

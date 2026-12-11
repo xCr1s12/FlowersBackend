@@ -7,20 +7,49 @@ import {
   unauthorized,
 } from "../utils/errors.js";
 
-function hideLastMessageBeforeCutoff(conversation, userId) {
+async function prepareConversationPreview(conversation, userId) {
   const participant = conversation.participants?.find(
     ({ userId: participantId }) => participantId.toString() === userId,
   );
   const cutoff = participant?.deletedBeforeTimestamp;
-  const sentAt = conversation.lastMessage?.sentAt;
+  const lastMessage = conversation.lastMessage;
+  const sentAt = lastMessage?.sentAt;
 
-  if (!cutoff || !sentAt || new Date(sentAt) > new Date(cutoff)) {
-    return conversation;
+  if (cutoff && sentAt && new Date(sentAt) <= new Date(cutoff)) {
+    return {
+      ...conversation,
+      lastMessage: { messageId: null, senderId: null, text: "", sentAt: null },
+    };
+  }
+
+  if (lastMessage?.isDeleted) {
+    return {
+      ...conversation,
+      lastMessage: { ...lastMessage, text: "Este mensaje fue eliminado" },
+    };
+  }
+
+  if (lastMessage?.messageId || lastMessage?.sentAt) {
+    const message = lastMessage.messageId
+      ? await messageRepository.findById(lastMessage.messageId)
+      : await messageRepository.findByPreview(conversation._id, lastMessage);
+    if (message?.isDeleted) {
+      return {
+        ...conversation,
+        lastMessage: { ...lastMessage, text: "Este mensaje fue eliminado" },
+      };
+    }
+
+    if (message?.deletedFor?.some((id) => id.toString() === userId)) {
+      return {
+        ...conversation,
+        lastMessage: { messageId: null, senderId: null, text: "", sentAt: null },
+      };
+    }
   }
 
   return {
     ...conversation,
-    lastMessage: { senderId: null, text: "", sentAt: null },
   };
 }
 
@@ -42,7 +71,7 @@ export async function createConversation(userId, { participantId }) {
     await conversationRepository.findByParticipantKey(participantKey);
   if (existingConversation) {
     return {
-      conversation: hideLastMessageBeforeCutoff(existingConversation, normalizedUserId),
+      conversation: await prepareConversationPreview(existingConversation, normalizedUserId),
       created: false,
     };
   }
@@ -53,7 +82,7 @@ export async function createConversation(userId, { participantId }) {
       participantKey,
     );
     return {
-      conversation: hideLastMessageBeforeCutoff(conversation, normalizedUserId),
+      conversation: await prepareConversationPreview(conversation, normalizedUserId),
       created: true,
     };
   } catch (error) {
@@ -64,7 +93,7 @@ export async function createConversation(userId, { participantId }) {
     if (!conversation) throw error;
 
     return {
-      conversation: hideLastMessageBeforeCutoff(conversation, normalizedUserId),
+      conversation: await prepareConversationPreview(conversation, normalizedUserId),
       created: false,
     };
   }
@@ -96,8 +125,17 @@ export async function listConversationMessages(id, userId) {
     ({ userId: participantId }) => participantId.toString() === userId,
   );
 
-  return messageRepository.findByConversationAfter(
+  const messages = await messageRepository.findByConversationAfter(
     id,
     participant?.deletedBeforeTimestamp ?? null,
+    userId,
   );
+  return messages.map((message) => {
+    const visibleMessage = { ...message };
+    delete visibleMessage.deletedFor;
+    if (visibleMessage.isDeleted) {
+      visibleMessage.text = "Este mensaje fue eliminado";
+    }
+    return visibleMessage;
+  });
 }

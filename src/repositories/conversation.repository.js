@@ -18,6 +18,54 @@ export const conversationRepository = {
     return conversation.toJSON();
   },
 
+  updateLastMessage(conversationId, { _id, senderId, text, createdAt }) {
+    return Conversation.findOneAndUpdate(
+      {
+        _id: conversationId,
+        $or: [
+          { "lastMessage.sentAt": null },
+          { "lastMessage.sentAt": { $lte: createdAt } },
+        ],
+      },
+      {
+        $set: {
+          lastMessage: {
+            messageId: _id,
+            senderId,
+            text,
+            sentAt: createdAt,
+            isDeleted: false,
+          },
+        },
+      },
+      { returnDocument: "after" },
+    ).lean();
+  },
+
+  markLastMessageDeleted(message) {
+    return Conversation.updateOne(
+      {
+        _id: message.conversationId,
+        $or: [
+          { "lastMessage.messageId": message._id },
+          {
+            "lastMessage.messageId": null,
+            "lastMessage.senderId": message.senderId,
+            "lastMessage.sentAt": message.createdAt,
+            "lastMessage.text": message.text,
+          },
+        ],
+      },
+      {
+        $set: {
+          "lastMessage.messageId": message._id,
+          "lastMessage.text": "Este mensaje fue eliminado",
+          "lastMessage.isDeleted": true,
+        },
+      },
+    );
+  },
+
   findByIdForParticipant(id, userId) {
     return Conversation.findOne({
       _id: id,
