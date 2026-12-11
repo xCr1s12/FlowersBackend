@@ -155,7 +155,17 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 | `/users` | Consultar usuario por nombre y gestionar perfil, preferencias, correo y contraseña. |
 | `/flowers` | Listar y consultar flores; `GET /` y `GET /:slug` son públicos. |
 | `/keepsakes` | Crear, reclamar, consultar y gestionar recuerdos, favoritos y ubicación. |
+| `/friendships` | Crear solicitudes de amistad y aceptar o bloquear relaciones. |
 | `/admin` | Administración de flores; requiere rol `admin` o una cuenta de florería con permiso `high`. |
+
+### Amistades
+
+- `POST /friendships` crea una solicitud con `{ "recipientId": "<id de usuario>" }`.
+- `PATCH /friendships/:id/status` acepta `{ "status": "accepted" }` o
+  `{ "status": "blocked" }`. Solo el destinatario puede aceptar; cualquiera
+  de los participantes puede bloquear la relación.
+- `DELETE /friendships/:id` elimina la solicitud o amistad. Solo puede hacerlo
+  uno de sus participantes; responde `204` si se eliminó correctamente.
 
 ## Comandos disponibles
 

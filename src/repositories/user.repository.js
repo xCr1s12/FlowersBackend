@@ -6,6 +6,7 @@ const base = createBaseRepository(User);
 
 export const UserRepository = {
   create: base.create,
+  findById: base.findById,
   findOne: base.findOne,
 
 
