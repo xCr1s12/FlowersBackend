@@ -99,6 +99,30 @@ export async function createConversation(userId, { participantId }) {
   }
 }
 
+export async function listConversations(userId, { page, limit }) {
+  if (!userId) throw unauthorized();
+
+  const conversations = await conversationRepository.listByParticipant(
+    userId,
+    {
+      skip: (page - 1) * limit,
+      limit,
+    },
+  );
+  const hasMore = conversations.length > limit;
+
+  return {
+    conversations: await Promise.all(
+      conversations
+        .slice(0, limit)
+        .map((conversation) => prepareConversationPreview(conversation, userId)),
+    ),
+    page,
+    limit,
+    hasMore,
+  };
+}
+
 export async function clearConversationForParticipant(id, userId) {
   if (!userId) throw unauthorized();
 

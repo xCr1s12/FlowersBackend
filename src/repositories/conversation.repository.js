@@ -6,6 +6,14 @@ export const conversationRepository = {
     return Conversation.findOne({ participantKey }).lean();
   },
 
+  listByParticipant(userId, { skip, limit }) {
+    return Conversation.find({ participantIds: userId })
+      .sort({ updatedAt: -1, _id: -1 })
+      .skip(skip)
+      .limit(limit + 1)
+      .lean();
+  },
+
   async create(participantIds, participantKey) {
     const conversation = await Conversation.create({
       participantIds,

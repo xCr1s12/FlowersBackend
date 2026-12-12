@@ -1,11 +1,13 @@
 import {
   createConversation,
   clearConversationForParticipant,
+  listConversations,
   listConversationMessages,
 } from "../services/conversation.service.js";
 import {
   conversationIdParamsSchema,
   createConversationSchema,
+  conversationListQuerySchema,
 } from "../schemas/conversation.schema.js";
 import { unauthorized, unprocessableEntity } from "../utils/errors.js";
 
@@ -31,6 +33,15 @@ export async function createConversationController(request, reply) {
     input,
   );
   return reply.code(created ? 201 : 200).send(conversation);
+}
+
+export async function listConversationsController(request, reply) {
+  const query = validate(conversationListQuerySchema, request.query);
+  const conversations = await listConversations(
+    getAuthenticatedUserId(request),
+    query,
+  );
+  return reply.code(200).send(conversations);
 }
 
 export async function clearConversationController(request, reply) {

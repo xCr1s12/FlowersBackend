@@ -156,7 +156,7 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 | `/flowers` | Listar y consultar flores; `GET /` y `GET /:slug` son públicos. |
 | `/keepsakes` | Crear, reclamar, consultar y gestionar recuerdos, favoritos y ubicación. |
 | `/friendships` | Crear solicitudes, aceptar o bloquear relaciones, consultar solicitudes y mostrar amigos. |
-| `/conversations` | Crear o recuperar una conversación entre dos usuarios. |
+| `/conversations` | Listar, crear o recuperar conversaciones del usuario autenticado. |
 | `/messages` | Enviar mensajes y ocultarlos para uno o ambos participantes. |
 | `/likes` | Gestionar likes y consultar el ranking de usuarios. |
 | `/notifications` | Consultar la bandeja personal/global y actualizar lectura. |
@@ -286,6 +286,9 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 
 ### Conversaciones
 
+- `GET /conversations?page=1&limit=20` lista las conversaciones del usuario
+  autenticado, ordenadas por actividad reciente. Responde con `conversations`,
+  `page`, `limit` y `hasMore`; `limit` admite valores de 1 a 100.
 - `POST /conversations` crea o recupera una conversación con
   `{ "participantId": "<id de usuario>" }`. Responde `201` al crearla y `200`
   si ya existía.
