@@ -1,6 +1,6 @@
 import { UserRepository } from "../repositories/user.repository.js";
 import { notificationRepository } from "../repositories/notification.repository.js";
-import { notFound } from "../utils/errors.js";
+import { notFound, unauthorized } from "../utils/errors.js";
 
 export async function createNotification(data) {
   if (
@@ -11,4 +11,56 @@ export async function createNotification(data) {
   }
 
   return notificationRepository.create(data);
+}
+
+function toNotificationResponse(notification, userId) {
+  const { readBy = [], ...visibleNotification } = notification;
+  const isRead = notification.scope === "global"
+    ? readBy.some((readerId) => readerId.toString() === userId)
+    : Boolean(notification.readAt);
+
+  return { ...visibleNotification, isRead };
+}
+
+export async function listNotifications(userId, { page, limit }) {
+  if (!userId) throw unauthorized();
+
+  const notifications = await notificationRepository.listVisibleToUser(
+    userId,
+    {
+      skip: (page - 1) * limit,
+      limit,
+      now: new Date(),
+    },
+  );
+  const hasMore = notifications.length > limit;
+
+  return {
+    notifications: notifications
+      .slice(0, limit)
+      .map((notification) => toNotificationResponse(notification, userId)),
+    page,
+    limit,
+    hasMore,
+  };
+}
+
+export async function markNotificationRead(userId, id) {
+  if (!userId) throw unauthorized();
+
+  const notification = await notificationRepository.markRead(
+    id,
+    userId,
+    new Date(),
+  );
+  if (!notification) throw notFound("Notificación no encontrada");
+
+  return toNotificationResponse(notification, userId);
+}
+
+export async function markAllNotificationsRead(userId) {
+  if (!userId) throw unauthorized();
+
+  const updated = await notificationRepository.markAllRead(userId, new Date());
+  return { updated };
 }

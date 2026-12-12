@@ -11,7 +11,13 @@ export const notificationSchemaValidator = {
       recipientId: { bsonType: ["objectId", "null"] },
       type: {
         bsonType: "string",
-        enum: ["new_message", "system_announcement", "garden_activity"],
+        enum: [
+          "new_message",
+          "friend_request",
+          "new_like",
+          "system_announcement",
+          "garden_activity",
+        ],
       },
       title: { bsonType: "string" },
       body: { bsonType: "string" },

@@ -26,7 +26,13 @@ const notificationSchema = new Schema(
     },
     type: {
       type: String,
-      enum: ["new_message", "system_announcement", "garden_activity"],
+      enum: [
+        "new_message",
+        "friend_request",
+        "new_like",
+        "system_announcement",
+        "garden_activity",
+      ],
       required: true,
     },
     title: {

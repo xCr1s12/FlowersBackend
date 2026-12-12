@@ -158,7 +158,27 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 | `/friendships` | Crear solicitudes de amistad y aceptar o bloquear relaciones. |
 | `/conversations` | Crear o recuperar una conversación entre dos usuarios. |
 | `/messages` | Enviar mensajes y ocultarlos para uno o ambos participantes. |
-| `/admin` | Administración de flores; requiere rol `admin` o una cuenta de florería con permiso `high`. |
+| `/likes` | Gestionar likes y consultar el ranking de usuarios. |
+| `/notifications` | Consultar la bandeja personal/global y actualizar lectura. |
+| `/admin` | Administración de flores y notificaciones; requiere rol `admin` o una cuenta de florería con permiso `high`. |
+
+### Likes
+
+- `GET /likes/ranking` devuelve los usuarios ordenados por likes recibidos, con
+  `{ "userId": "<id>", "username": "usuario", "count": 42 }`. Solo incluye
+  usuarios con al menos un like recibido. En caso de empate, ordena por ID
+  ascendente para mantener posiciones estables.
+- `GET /likes/ranking?limit=5` limita los resultados a cinco usuarios como
+  máximo. `limit` debe ser un entero positivo; si hay menos usuarios con likes,
+  devuelve los que existan.
+- `GET /likes/ranking/:userId` consulta la posición global de un usuario
+  (desde 1) y devuelve `{ "userId": "<id>", "username": "usuario",
+  "position": 1, "count": 42 }`. Para un usuario existente sin likes,
+  `position` es `null` y `count` es `0`; para un usuario inexistente responde
+  `404`.
+- Al crear un like con `targetType: "user"`, el backend guarda una notificación
+  `new_like` para el usuario destino. Los likes a jardines y recuerdos no generan
+  notificaciones.
 
 ### Amistades
 
@@ -168,6 +188,25 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
   de los participantes puede bloquear la relación.
 - `DELETE /friendships/:id` elimina la solicitud o amistad. Solo puede hacerlo
   uno de sus participantes; responde `204` si se eliminó correctamente.
+- Al crear una solicitud, el destinatario recibe una notificación
+  `friend_request`.
+
+### Notificaciones
+
+- `GET /notifications?page=1&limit=20` devuelve notificaciones dirigidas al
+  usuario autenticado y avisos globales, de más recientes a más antiguos. `page`
+  comienza en 1 y `limit` acepta valores entre 1 y 100 (predeterminado: 20).
+  La respuesta contiene `notifications`, `page`, `limit` y `hasMore`; cada
+  notificación incluye `isRead` calculado para el usuario actual.
+- `PATCH /notifications/:id/read` marca como leída una notificación personal o
+  registra la lectura individual de un aviso global.
+- `PATCH /notifications/read-all` marca como leídas todas las notificaciones
+  visibles y devuelve `{ "updated": 3 }` con la cantidad actualizada.
+- Las notificaciones se guardan aunque `notificationsEnabled` esté desactivado,
+  para conservar el historial in-app. La entrega push no forma parte de este
+  endpoint.
+- La creación manual `POST /admin/notifications` sigue reservada a
+  administración.
 
 ### Conversaciones
 
@@ -201,6 +240,7 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
   `database/queries/` contra la base configurada en `.env`.
 - `node --env-file=.env database/applySchemas.js`: aplica los validadores de
   MongoDB sin cargar los datos de demostración.
+- `npm test`: ejecuta las pruebas con Vitest.
 
 Para más detalle sobre colecciones, relaciones y validaciones, consulta
 [docs/bd-nosql.md](./docs/bd-nosql.md).
