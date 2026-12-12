@@ -10,13 +10,21 @@ export async function createLike(
 ) {
   if (!userId) throw unauthorized();
 
+  const actor = await UserRepository.findById(userId);
+  if (!actor) throw notFound("Usuario que da like no encontrado");
+
   if (targetType === "user" && !(await UserRepository.findById(targetId))) {
     throw notFound("Usuario destinatario no encontrado");
   }
 
   let like;
   try {
-    like = await likeRepository.create({ userId, targetType, targetId });
+    like = await likeRepository.create({
+      userId,
+      actorUsername: actor.username,
+      targetType,
+      targetId,
+    });
   } catch (error) {
     if (error?.code === 11000) {
       throw conflict("Ya diste like a este elemento");
@@ -31,10 +39,11 @@ export async function createLike(
         recipientId: targetId,
         type: "new_like",
         title: "Nuevo like",
-        body: "Alguien indicó que le gusta tu perfil.",
+        body: `${like.actorUsername} le ha dado like a tu perfil.`,
         metadata: {
           likeId: like._id.toString(),
           actorId: userId,
+          actorUsername: like.actorUsername,
           targetType,
         },
       },

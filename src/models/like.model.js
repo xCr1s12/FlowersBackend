@@ -10,6 +10,11 @@ const likeSchema = new Schema(
       required: true,
       index: true,
     },
+    actorUsername: {
+      type: String,
+      required: true,
+      trim: true,
+    },
     targetType: {
       type: String,
       enum: ["garden", "keepsake", "user"],
