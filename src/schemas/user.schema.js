@@ -63,11 +63,14 @@ export const gainXpSchema = z
   .strict();
 
 export const changeEmailSchema = z.object({
-  email: z.email().max(254).toLowerCase(),
+  email: z.email("Correo electrónico no válido").max(254).toLowerCase(),
   currentPassword: z.string().min(1, "Ingresa tu contraseña actual"),
-});
+}).strict();
 
 export const changePasswordSchema = z.object({
   currentPassword: z.string().min(1, "Ingresa tu contraseña actual"),
-  newPassword: z.string().min(8).max(72),
-});
+  newPassword: z
+    .string()
+    .min(8, "La contraseña debe tener al menos 8 caracteres")
+    .max(72, "La contraseña no puede superar 72 caracteres"),
+}).strict();
