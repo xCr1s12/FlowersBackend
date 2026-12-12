@@ -4,12 +4,14 @@ import {
   getUserByUsername,
   login,
   register,
+  gainXp,
   updatePreferences,
   updateProfile,
 } from "../services/user.service.js";
 import {
   changeEmailSchema,
   changePasswordSchema,
+  gainXpSchema,
   loginSchema,
   registerSchema,
   updatePreferencesSchema,
@@ -57,6 +59,12 @@ export async function updateProfileController(request, reply) {
   const input = validate(updateProfileSchema, request.body);
   const user = await updateProfile(getAuthUid(request), input);
   return reply.code(200).send(user);
+}
+
+export async function gainXpController(request, reply) {
+  const input = validate(gainXpSchema, request.body ?? {});
+  const result = await gainXp(getAuthUid(request), input.amount);
+  return reply.code(200).send(result);
 }
 
 export async function updatePreferencesController(request, reply) {

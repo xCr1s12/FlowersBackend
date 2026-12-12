@@ -4,7 +4,8 @@ import { keepsakeRepository as repo } from "../repositories/keepsake.repository.
 import { UserRepository } from "../repositories/user.repository.js";
 import { badRequest, createError, notFound } from "../utils/errors.js";
 
-const CLAIM_TTL_MS = 30 * 24 * 60 * 60 * 1000; 
+const CLAIM_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const CLAIM_XP = 10;
 
 function mapDuplicateError(err, location) {
   if (err?.code === 11000) {
@@ -151,5 +152,7 @@ export async function claim(token, user, opts) {
       "INVALID_CLAIM_CODE",
     );
   }
+
+  await UserRepository.addXp(user.uid ?? user.authUid, CLAIM_XP, opts);
   return keepsake;
 }

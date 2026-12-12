@@ -72,6 +72,11 @@ const userSchema = new Schema(
         min: 0,
         default: 0,
       },
+      level: {
+        type: Number,
+        min: 1,
+        default: 1,
+      },
     },
     terms: {
       version: { type: String, required: true },

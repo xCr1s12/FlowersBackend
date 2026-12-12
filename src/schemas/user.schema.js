@@ -56,6 +56,12 @@ export const updateProfileSchema = z
 
 export const updatePreferencesSchema = preferencesSchema;
 
+export const gainXpSchema = z
+  .object({
+    amount: z.number().int().min(1).max(1000).optional().default(10),
+  })
+  .strict();
+
 export const changeEmailSchema = z.object({
   email: z.email().max(254).toLowerCase(),
   currentPassword: z.string().min(1, "Ingresa tu contraseña actual"),

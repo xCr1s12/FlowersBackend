@@ -1,5 +1,6 @@
 import { User } from "../models/user.model.js";
 import { createBaseRepository } from "./base.repository.js";
+import { XP_PER_LEVEL } from "../utils/progress.js";
 
 // repositorio base con todas las funciones basicas
 const base = createBaseRepository(User);
@@ -53,11 +54,37 @@ export const UserRepository = {
 
   // Incremento atómico de XP
   addXp(authUid, amount, { session = null } = {}) {
-    const options = { new: true };
+    const options = { returnDocument: "after", updatePipeline: true };
     if (session) options.session = session;
     return User.findOneAndUpdate(
       { authUid },
-      { $inc: { "progress.xpTotal": amount } },
+      [
+        {
+          $set: {
+            "progress.xpTotal": {
+              $add: [{ $ifNull: ["$progress.xpTotal", 0] }, amount],
+            },
+            "progress.level": {
+              $add: [
+                {
+                  $floor: {
+                    $divide: [
+                      {
+                        $add: [
+                          { $ifNull: ["$progress.xpTotal", 0] },
+                          amount,
+                        ],
+                      },
+                      XP_PER_LEVEL,
+                    ],
+                  },
+                },
+                1,
+              ],
+            },
+          },
+        },
+      ],
       options,
     ).lean();
   },

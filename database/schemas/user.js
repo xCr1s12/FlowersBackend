@@ -41,9 +41,10 @@ export const userSchemaValidator = {
       },
       progress: {
         bsonType: "object",
-        required: ["xpTotal"],
+        required: ["xpTotal", "level"],
         properties: {
           xpTotal: { bsonType: ["int", "long", "double"], minimum: 0 },
+          level: { bsonType: ["int", "long", "double"], minimum: 1 },
         },
       },
       terms: {

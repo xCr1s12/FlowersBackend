@@ -109,6 +109,16 @@ export async function updateProfile(authUid, { username, preferences, ...rest })
   }
 }
 
+export async function gainXp(authUid, amount = 10) {
+  const user = await UserRepository.addXp(authUid, amount);
+  if (!user) throw notFound("Usuario no encontrado");
+
+  return {
+    xpGained: amount,
+    progress: user.progress,
+  };
+}
+
 export async function updatePreferences(authUid, preferences) {
   const patch = {};
   for (const [key, value] of Object.entries(preferences)) {

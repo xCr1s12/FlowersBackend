@@ -152,7 +152,7 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 |---|---|
 | `GET /health` | Verificar disponibilidad; público. |
 | `/auth` | Registro e inicio de sesión; `POST /register` y `POST /login` son públicos. |
-| `/users` | Consultar usuario por nombre y gestionar perfil, preferencias, correo y contraseña. |
+| `/users` | Consultar usuario por nombre y gestionar perfil, preferencias, correo, contraseña y experiencia. |
 | `/flowers` | Listar y consultar flores; `GET /` y `GET /:slug` son públicos. |
 | `/keepsakes` | Crear, reclamar, consultar y gestionar recuerdos, favoritos y ubicación. |
 | `/friendships` | Crear solicitudes de amistad y aceptar o bloquear relaciones. |
@@ -161,6 +161,20 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 | `/likes` | Gestionar likes y consultar el ranking de usuarios. |
 | `/notifications` | Consultar la bandeja personal/global y actualizar lectura. |
 | `/admin` | Administración de flores y notificaciones; requiere rol `admin` o una cuenta de florería con permiso `high`. |
+
+### Experiencia
+
+- `POST /users/me/xp` suma experiencia al usuario autenticado. El cuerpo puede
+  contener `{"amount": 25}`; si se omite, suma `10`. La cantidad debe ser un
+  entero entre `1` y `1000`.
+- Reclamar correctamente un keepsake suma automáticamente `10` XP. Los intentos
+  inválidos o códigos ya usados no conceden experiencia.
+- El nivel se guarda en `progress.level`: comienza en `1` y aumenta por cada
+  `100` XP totales (`level = floor(xpTotal / 100) + 1`). Por ejemplo, 99 XP
+  corresponden al nivel 1 y 100 XP al nivel 2. La respuesta del endpoint
+  incluye `progress.xpTotal` y `progress.level`.
+- Ejecuta `node --env-file=.env database/applySchemas.js` para recalcular el
+  nivel de usuarios existentes y aplicar el validador actualizado.
 
 ### Likes
 

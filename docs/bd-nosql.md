@@ -55,7 +55,7 @@ El modelo contiene al menos las siguientes colecciones:
     "soundsEnabled": true,
     "ambienceEnabled": false
   },
-  "progress": { "xpTotal": 0 },
+  "progress": { "xpTotal": 0, "level": 1 },
   "terms": {
     "version": "1.2",
     "acceptedAt": "2026-01-01T12:00:00.000Z"

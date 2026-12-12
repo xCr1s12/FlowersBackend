@@ -40,7 +40,7 @@ await runQuery(async () => {
       soundsEnabled: true,
       ambienceEnabled: false,
     },
-    progress: { xpTotal: 0 },
+    progress: { xpTotal: 0, level: 1 },
     terms: { version: CURRENT_TERMS_VERSION, acceptedAt: now },
     createdAt: now,
     updatedAt: now,

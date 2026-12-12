@@ -160,6 +160,8 @@ Variables adicionales utilizadas por el proyecto:
 - `avatarId`: número entero entre 1 y 6.
 - `preferences`: objeto embebido con `language`, `notificationsEnabled`, `soundsEnabled` y `ambienceEnabled`.
 - `progress.xpTotal`: número entero mayor o igual a cero.
+- `progress.level`: nivel entero desde 1, calculado como
+  `floor(xpTotal / 100) + 1`.
 - `terms`: objeto embebido con `version` y `acceptedAt` (`Date`).
 - `createdAt` y `updatedAt`: fechas BSON.
 
@@ -221,7 +223,7 @@ Variables adicionales utilizadas por el proyecto:
     "soundsEnabled": true,
     "ambienceEnabled": false
   },
-  "progress": { "xpTotal": 0 }
+  "progress": { "xpTotal": 0, "level": 1 }
 }
 ```
 
@@ -333,7 +335,7 @@ La consulta de inventario usa el índice compuesto y `receivedAt: -1` para orden
 - `findByUsername` excluye datos sensibles.
 - `existsByUsername` y `existsByEmail`.
 - `updateByAuthUid` modifica perfil o preferencias con `$set`.
-- `addXp` aplica incremento atómico con `$inc`.
+- `addXp` actualiza atómicamente el XP total y el nivel correspondiente.
 
 ### Keepsake repository
 

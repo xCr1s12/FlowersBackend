@@ -8,6 +8,7 @@ import { conversationSchemaValidator } from "./schemas/conversation.js";
 import { messageSchemaValidator } from "./schemas/message.js";
 import { notificationSchemaValidator } from "./schemas/notification.js";
 import { floristSchemaValidator } from "./schemas/florist.js";
+import { XP_PER_LEVEL } from "../src/utils/progress.js";
 
 const collections = [
   { name: "users", validator: userSchemaValidator },
@@ -59,6 +60,29 @@ export async function ensureDatabaseSchemas(db) {
             },
           ],
         );
+      }
+
+      if (name === "users") {
+        await db.collection(name).updateMany({}, [
+          {
+            $set: {
+              "progress.xpTotal": { $ifNull: ["$progress.xpTotal", 0] },
+              "progress.level": {
+                $add: [
+                  {
+                    $floor: {
+                      $divide: [
+                        { $ifNull: ["$progress.xpTotal", 0] },
+                        XP_PER_LEVEL,
+                      ],
+                    },
+                  },
+                  1,
+                ],
+              },
+            },
+          },
+        ]);
       }
 
       await db.command({ collMod: name, validator });

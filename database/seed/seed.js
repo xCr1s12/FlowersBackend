@@ -8,6 +8,7 @@ import { Username } from "../../src/models/usernames.model.js";
 import { Flower } from "../../src/models/flowers.model.js";
 import { Keepsake } from "../../src/models/keepsake.model.js";
 import { CURRENT_TERMS_VERSION } from "../../src/constants/terms.js";
+import { getLevelFromXp } from "../../src/utils/progress.js";
 
 const seedDate = new Date("2026-01-01T12:00:00.000Z");
 const demoPassword = process.env.SEED_DEMO_PASSWORD ?? "Flowers123!";
@@ -92,7 +93,10 @@ export async function seed() {
           soundsEnabled: true,
           ambienceEnabled: false,
         },
-        progress: { xpTotal: index * 10 },
+        progress: {
+          xpTotal: index * 10,
+          level: getLevelFromXp(index * 10),
+        },
         terms: { version: CURRENT_TERMS_VERSION, acceptedAt: seedDate },
         createdAt: seedDate,
         updatedAt: seedDate,
