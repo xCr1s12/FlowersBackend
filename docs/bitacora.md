@@ -109,6 +109,7 @@ Aplicación móvil
 | Privado | `GET /keepsakes` | Listar recuerdos por ubicación o favorito. |
 | Privado | `GET /keepsakes/:id` | Obtener el detalle de un recuerdo propio. |
 | Privado | `PATCH /keepsakes/:id/location` | Mover un recuerdo a inventario, hogar o jardín. |
+| Privado | `PATCH /keepsakes/:id/growth-stage` | Aumentar un nivel de crecimiento (máximo 8) y otorgar 5 XP al dueño. |
 | Privado | `POST /keepsakes/:id/plant` | Plantar un recuerdo en un slot del jardín. |
 | Privado | `DELETE /keepsakes/:id/plant` | Retirar un recuerdo del jardín. |
 | Privado | `GET /keepsakes/:id/planted` | Comprobar si el recuerdo está plantado. |
@@ -345,6 +346,7 @@ La consulta de inventario usa el índice compuesto y `receivedAt: -1` para orden
 - `findBySlot` comprueba ocupación de un slot.
 - `updateLocation` mueve el recuerdo y actualiza o elimina `placement`.
 - `setFavorite` y `toggleFavorite` modifican favoritos.
+- `incrementGrowthStage` aumenta atómicamente el crecimiento hasta el nivel 8.
 - `deleteOwned` y `deletePendingBySender` realizan eliminaciones restringidas.
 
 ### Flower repository

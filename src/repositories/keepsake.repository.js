@@ -2,9 +2,18 @@ import { Keepsake } from "../models/keepsake.model.js";
 import { createBaseRepository } from "./base.repository.js";
 
 const base = createBaseRepository(Keepsake);
+const flowerAssetFields =
+  "name imagePath imageUrl spritePath spriteUrl growthSpritePath growthSpriteUrl";
 
 export const keepsakeRepository = {
   ...base,
+
+  findMany(options = {}) {
+    return base.findMany({
+      ...options,
+      populate: { path: "flowerId", select: flowerAssetFields },
+    });
+  },
 
   countOwnedByUser(userId) {
     return Keepsake.countDocuments({ userId });
@@ -12,7 +21,7 @@ export const keepsakeRepository = {
 
   findGardenForPublicPreview(userId) {
     return Keepsake.find({ userId, location: "garden" })
-      .select("_id titleSnapshot placement.slot flowerId")
+      .select("_id titleSnapshot placement.slot flowerId growthStage")
       .sort({ "placement.slot": 1 })
       .populate(
         "flowerId",
@@ -41,7 +50,13 @@ export const keepsakeRepository = {
   },
 
   findOwned(id, userId, { session = null } = {}) {
-    return base.findOne({ _id: id, userId }, { session });
+    return base.findOne(
+      { _id: id, userId },
+      {
+        session,
+        populate: { path: "flowerId", select: flowerAssetFields },
+      },
+    );
   },
 
   findByLocation(
@@ -100,6 +115,33 @@ export const keepsakeRepository = {
       { _id: id, userId },
       { $set: { favorite: value } },
       { new: true, session },
+    ).lean();
+  },
+
+  incrementGrowthStage(id, userId, { session = null } = {}) {
+    const filter = {
+      _id: id,
+      userId,
+      $or: [
+        { growthStage: { $lt: 8 } },
+        { growthStage: { $exists: false } },
+      ],
+    };
+    const options = { new: true };
+    if (session) options.session = session;
+
+    return Keepsake.findOneAndUpdate(
+      filter,
+      [
+        {
+          $set: {
+            growthStage: {
+              $add: [{ $ifNull: ["$growthStage", 1] }, 1],
+            },
+          },
+        },
+      ],
+      options,
     ).lean();
   },
 

@@ -111,6 +111,11 @@ const keepsakeSchema = new Schema(
       type: Boolean,
       default: false,
     },
+    growthStage: {
+      type: Number,
+      enum: [1, 2, 3, 4, 5, 6, 7, 8],
+      default: 1,
+    },
     receivedAt: {
       type: Date,
       default: null,

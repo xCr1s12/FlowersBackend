@@ -2,10 +2,16 @@ import { randomBytes } from "node:crypto";
 import { Flower } from "../models/flowers.model.js";
 import { keepsakeRepository as repo } from "../repositories/keepsake.repository.js";
 import { UserRepository } from "../repositories/user.repository.js";
-import { badRequest, createError, notFound } from "../utils/errors.js";
+import {
+  badRequest,
+  createError,
+  notFound,
+  unauthorized,
+} from "../utils/errors.js";
 
 const CLAIM_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const CLAIM_XP = 10;
+const GROWTH_STAGE_XP = 5;
 
 function mapDuplicateError(err, location) {
   if (err?.code === 11000) {
@@ -131,6 +137,38 @@ export async function setFavorite(id, userId, value, opts) {
   const keepsake = await repo.setFavorite(id, userId, Boolean(value), opts);
   if (!keepsake) throw notFound("Recuerdo no encontrado");
   return keepsake;
+}
+
+export async function increaseGrowthStage(id, user, opts) {
+  const authUid = user.uid ?? user.authUid;
+  if (!authUid) throw unauthorized();
+
+  const keepsake = await repo.incrementGrowthStage(id, user.id, opts);
+  if (!keepsake) {
+    const ownedKeepsake = await repo.findOwned(id, user.id, opts);
+    if (!ownedKeepsake) throw notFound("Recuerdo no encontrado");
+    if ((ownedKeepsake.growthStage ?? 1) >= 8) {
+      throw createError(
+        409,
+        "El recuerdo ya alcanzó el nivel máximo de crecimiento",
+        "MAX_GROWTH_STAGE",
+      );
+    }
+    throw createError(
+      409,
+      "No se pudo aumentar el crecimiento",
+      "GROWTH_STAGE_CONFLICT",
+    );
+  }
+
+  const updatedUser = await UserRepository.addXp(
+    authUid,
+    GROWTH_STAGE_XP,
+    opts,
+  );
+  if (!updatedUser) throw notFound("Usuario no encontrado");
+
+  return { keepsake, progress: updatedUser.progress };
 }
 
 export async function remove(id, userId, opts) {

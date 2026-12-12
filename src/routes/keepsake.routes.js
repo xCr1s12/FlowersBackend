@@ -11,6 +11,7 @@ export default async function keepsakeRoutes(app) {
   app.get("/", keepsakeController.list);
   app.get("/:id", keepsakeController.getOne);
   app.patch("/:id/location", keepsakeController.move);
+  app.patch("/:id/growth-stage", keepsakeController.increaseGrowthStage);
   app.post("/:id/plant", keepsakeController.plant);
   app.delete("/:id/plant", keepsakeController.unplant);
   app.get("/:id/planted", keepsakeController.isPlanted);

@@ -19,6 +19,10 @@ export const keepsakeSchemaValidator = {
         },
       },
       favorite: { bsonType: "bool" },
+      growthStage: {
+        bsonType: "number",
+        enum: [1, 2, 3, 4, 5, 6, 7, 8],
+      },
       receivedAt: { bsonType: ["date", "null"] },
       claimToken: { bsonType: "string", minLength: 16, maxLength: 64 },
       claimExpiresAt: { bsonType: "date" },

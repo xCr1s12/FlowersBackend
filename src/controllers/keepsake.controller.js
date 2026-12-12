@@ -3,6 +3,7 @@ import {
   createFromFlorist,
   createFromFlower,
   getOne,
+  increaseGrowthStage,
   isPlanted,
   list,
   move,
@@ -115,6 +116,12 @@ export const keepsakeController = {
     const { favorite } = validate(setFavoriteSchema, request.body);
     const keepsake = await setFavorite(id, (await getUser(request)).id, favorite);
     return reply.code(200).send(keepsake);
+  },
+
+  async increaseGrowthStage(request, reply) {
+    const { id } = validate(keepsakeIdParamsSchema, request.params);
+    const result = await increaseGrowthStage(id, await getUser(request));
+    return reply.code(200).send(result);
   },
 
   async remove(request, reply) {
