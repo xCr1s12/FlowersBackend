@@ -14,6 +14,22 @@ export const pushTokenRepository = {
     return PushToken.find({ userId }).lean();
   },
 
+  findForNotificationsEnabledUsers() {
+    return PushToken.aggregate([
+      {
+        $lookup: {
+          from: "users",
+          localField: "userId",
+          foreignField: "_id",
+          as: "user",
+        },
+      },
+      { $unwind: "$user" },
+      { $match: { "user.preferences.notificationsEnabled": { $ne: false } } },
+      { $project: { _id: 0, token: 1 } },
+    ]);
+  },
+
   deleteByUserAndToken(userId, token) {
     return PushToken.deleteOne({ userId, token });
   },

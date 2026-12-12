@@ -45,6 +45,32 @@ export async function sendNotificationPush(notification, logger) {
       },
     }));
 
+  await dispatchPushMessages(messages, notification, logger);
+}
+
+export async function sendGlobalNotificationPush(notification, logger) {
+  if (notification.scope !== "global") return;
+
+  const registrations =
+    await pushTokenRepository.findForNotificationsEnabledUsers();
+  const messages = registrations
+    .filter(({ token }) => Expo.isExpoPushToken(token))
+    .map(({ token }) => ({
+      to: token,
+      sound: "default",
+      title: notification.title,
+      body: notification.body,
+      data: {
+        notificationId: notification._id.toString(),
+        type: notification.type,
+        metadata: notification.metadata ?? {},
+      },
+    }));
+
+  await dispatchPushMessages(messages, notification, logger);
+}
+
+async function dispatchPushMessages(messages, notification, logger) {
   for (const chunk of expo.chunkPushNotifications(messages)) {
     const tickets = await expo.sendPushNotificationsAsync(chunk);
 

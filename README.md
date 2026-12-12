@@ -177,8 +177,13 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
   dispara una push en segundo plano usando `expo-server-sdk`. Esto incluye
   notificaciones automáticas de likes/amistades y las personales creadas por
   administración con `POST /admin/notifications`. Se respeta
-  `preferences.notificationsEnabled`; las notificaciones globales solo se
-  guardan en la bandeja.
+  `preferences.notificationsEnabled`; las notificaciones globales creadas con
+  `POST /admin/notifications` solo se guardan en la bandeja.
+- Para enviar una notificación global también como push, administración puede
+  usar `POST /admin/notifications/global-push` con el mismo formato de
+  notificación y `"scope": "global"`. Se guarda en la bandeja global y se envía
+  en segundo plano a los tokens Expo registrados de usuarios que no hayan
+  desactivado las notificaciones.
 - `EXPO_ACCESS_TOKEN` es opcional y solo se configura como secreto en el entorno
   del backend si está habilitada la seguridad del servicio de Expo. No es una
   clave de Firebase Admin. Configura en Expo/EAS las credenciales de plataforma

@@ -3,6 +3,7 @@ import { notificationRepository } from "../repositories/notification.repository.
 import { notFound, unauthorized } from "../utils/errors.js";
 import {
   logPushDispatchFailure,
+  sendGlobalNotificationPush,
   sendNotificationPush,
 } from "./push.service.js";
 
@@ -20,6 +21,18 @@ export async function createNotification(data, { logger } = {}) {
       logPushDispatchFailure(logger, error, notification._id.toString());
     });
   }
+
+  return notification;
+}
+
+export async function createGlobalPushNotification(data, { logger } = {}) {
+  const notification = await notificationRepository.create({
+    ...data,
+    recipientId: null,
+  });
+  void sendGlobalNotificationPush(notification, logger).catch((error) => {
+    logPushDispatchFailure(logger, error, notification._id.toString());
+  });
 
   return notification;
 }

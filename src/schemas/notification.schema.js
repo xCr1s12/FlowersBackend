@@ -37,6 +37,14 @@ export const createNotificationSchema = z.discriminatedUnion("scope", [
     .strict(),
 ]);
 
+export const createGlobalPushNotificationSchema = z
+  .object({
+    scope: z.literal("global"),
+    recipientId: z.null().optional().transform(() => null),
+    ...notificationFields,
+  })
+  .strict();
+
 export const notificationListQuerySchema = z
   .object({
     page: z.coerce.number().int().min(1).default(1),

@@ -1,4 +1,7 @@
-import { createNotificationController } from "../controllers/notification.controller.js";
+import {
+  createGlobalPushNotificationController,
+  createNotificationController,
+} from "../controllers/notification.controller.js";
 import { createFlowerController } from "../controllers/flower.controller.js";
 
 export default async function adminRoutes(app) {
@@ -11,5 +14,10 @@ export default async function adminRoutes(app) {
     "/notifications",
     { preHandler: app.requireAdmin },
     createNotificationController,
+  );
+  app.post(
+    "/notifications/global-push",
+    { preHandler: app.requireAdmin },
+    createGlobalPushNotificationController,
   );
 }

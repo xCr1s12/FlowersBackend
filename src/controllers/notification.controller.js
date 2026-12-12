@@ -1,10 +1,12 @@
 import {
+  createGlobalPushNotification,
   createNotification,
   listNotifications,
   markAllNotificationsRead,
   markNotificationRead,
 } from "../services/notification.service.js";
 import {
+  createGlobalPushNotificationSchema,
   createNotificationSchema,
   notificationIdParamsSchema,
   notificationListQuerySchema,
@@ -29,6 +31,14 @@ function getAuthenticatedUserId(request) {
 export async function createNotificationController(request, reply) {
   const input = validate(createNotificationSchema, request.body);
   const notification = await createNotification(input, { logger: request.log });
+  return reply.code(201).send(notification);
+}
+
+export async function createGlobalPushNotificationController(request, reply) {
+  const input = validate(createGlobalPushNotificationSchema, request.body);
+  const notification = await createGlobalPushNotification(input, {
+    logger: request.log,
+  });
   return reply.code(201).send(notification);
 }
 
