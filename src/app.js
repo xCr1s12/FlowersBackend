@@ -1,4 +1,5 @@
 import Fastify from "fastify";
+import rateLimit from "@fastify/rate-limit";
 import registerAuthMiddleware, { registerErrorHandler } from "./middlewares/middleware.js";
 import authRoutes from "./routes/auth.routes.js";
 import userRoutes from "./routes/user.routes.js";
@@ -10,6 +11,7 @@ import friendshipRoutes from "./routes/friendship.routes.js";
 import conversationRoutes from "./routes/conversation.routes.js";
 import messageRoutes from "./routes/message.routes.js";
 import notificationRoutes from "./routes/notification.routes.js";
+import { tooManyRequests } from "./utils/errors.js";
 
 export function createApp() {
   const jwtSecret = process.env.JWT_SECRET;
@@ -25,6 +27,14 @@ export function createApp() {
 
   registerAuthMiddleware(app, jwtSecret);
   registerErrorHandler(app);
+  app.register(rateLimit, {
+    global: false,
+    keyGenerator: (request) => request.authUser?._id?.toString() ?? request.ip,
+    errorResponseBuilder: () =>
+      tooManyRequests(
+        "Has enviado demasiadas solicitudes. Inténtalo de nuevo más tarde.",
+      ),
+  });
 
   app.get("/health", { config: { public: true } }, async () => ({ status: "ok" }));
   app.register(authRoutes, { prefix: "/auth" });
