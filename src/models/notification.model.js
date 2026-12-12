@@ -70,6 +70,7 @@ const notificationSchema = new Schema(
 
 notificationSchema.index({ scope: 1, recipientId: 1, createdAt: -1 });
 notificationSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+notificationSchema.index({ "metadata.friendshipId": 1 });
 
 notificationSchema.set("toJSON", {
   transform: (_doc, ret) => {

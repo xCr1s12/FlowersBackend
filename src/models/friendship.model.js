@@ -28,6 +28,11 @@ const friendshipSchema = new Schema(
       required: true,
       index: true,
     },
+    blockedBy: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
   },
   {
     timestamps: true,

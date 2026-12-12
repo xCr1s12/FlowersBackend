@@ -24,6 +24,27 @@ export async function createNotification(data, { logger } = {}) {
   return notification;
 }
 
+export async function deleteFriendshipRequestNotification(
+  friendshipId,
+  { logger } = {},
+) {
+  try {
+    await notificationRepository.deleteByFriendshipId(friendshipId);
+  } catch (error) {
+    if (logger?.error) {
+      logger.error(
+        { err: error, friendshipId },
+        "No se pudo eliminar la notificación de solicitud de amistad",
+      );
+    } else {
+      console.error(
+        "No se pudo eliminar la notificación de solicitud de amistad",
+        error,
+      );
+    }
+  }
+}
+
 function toNotificationResponse(notification, userId) {
   const { readBy = [], ...visibleNotification } = notification;
   const isRead = notification.scope === "global"

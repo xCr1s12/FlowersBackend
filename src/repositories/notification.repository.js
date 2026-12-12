@@ -5,6 +5,13 @@ export const notificationRepository = {
     return Notification.create(data).then((notification) => notification.toJSON());
   },
 
+  deleteByFriendshipId(friendshipId) {
+    return Notification.deleteMany({
+      type: "friend_request",
+      "metadata.friendshipId": friendshipId,
+    });
+  },
+
   listVisibleToUser(userId, { skip, limit, now }) {
     return Notification.find({
       $and: [

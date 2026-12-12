@@ -155,7 +155,7 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 | `/users` | Consultar usuario por nombre y gestionar perfil, preferencias, correo, contraseña, experiencia y tokens push. |
 | `/flowers` | Listar y consultar flores; `GET /` y `GET /:slug` son públicos. |
 | `/keepsakes` | Crear, reclamar, consultar y gestionar recuerdos, favoritos y ubicación. |
-| `/friendships` | Crear solicitudes de amistad y aceptar o bloquear relaciones. |
+| `/friendships` | Crear solicitudes, aceptar o bloquear relaciones, consultar solicitudes y mostrar amigos. |
 | `/conversations` | Crear o recuperar una conversación entre dos usuarios. |
 | `/messages` | Enviar mensajes y ocultarlos para uno o ambos participantes. |
 | `/likes` | Gestionar likes y consultar el ranking de usuarios. |
@@ -226,12 +226,46 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 
 - `POST /friendships` crea una solicitud con `{ "recipientId": "<id de usuario>" }`.
 - `PATCH /friendships/:id/status` acepta `{ "status": "accepted" }` o
-  `{ "status": "blocked" }`. Solo el destinatario puede aceptar; cualquiera
-  de los participantes puede bloquear la relación.
-- `DELETE /friendships/:id` elimina la solicitud o amistad. Solo puede hacerlo
-  uno de sus participantes; responde `204` si se eliminó correctamente.
+  `{ "status": "blocked" }`. Solo el destinatario puede aceptar; cualquiera de
+  los participantes puede bloquear la relación. El bloqueo guarda quién lo
+  realizó en `blockedBy`.
+- `DELETE /friendships/:id/request` cancela una solicitud `pending` de forma
+  estricta: solo puede hacerlo el usuario que la envió. Responde `204` al
+  cancelarla; devuelve `404` si la solicitud no existe o el usuario no
+  participa, `403` si participa pero no es el solicitante y `409` si ya no está
+  pendiente.
+- `DELETE /friendships/:id` conserva el borrado de solicitudes pendientes y
+  amistades `accepted` por cualquiera de sus participantes. Para relaciones
+  `blocked`, solo quien bloqueó puede eliminarlas. Responde `204` si se eliminó
+  correctamente.
+- `GET /friendships?status=pending&direction=sent|received` lista las
+  solicitudes pendientes enviadas o recibidas por el usuario autenticado,
+  ordenadas de más recientes a más antiguas.
+- `GET /friendships/:userId/friends/count` devuelve
+  `{ "count": 12 }` con la cantidad de relaciones `accepted` del perfil.
+- `GET /friendships/:userId/friends?page=1&limit=15` devuelve un objeto con
+  `friends`, `page`, `limit` y `hasMore`. Cada amigo incluye únicamente
+  `userId`, `username` y `avatarId`. `page` comienza en 1; `limit` usa 15 por
+  defecto y admite valores entre 1 y 55.
+- Las consultas de amigos requieren autenticación y permiten consultar
+  cualquier perfil por ID. Si existe una relación `blocked` en cualquiera de
+  las direcciones entre el usuario autenticado y el perfil consultado, tanto la
+  lista como el conteo responden `404` genérico para no revelar el bloqueo.
+- Todas las rutas bajo `/friendships` tienen un límite de 30 solicitudes por
+  minuto y por usuario autenticado; al superarlo responden `429`.
+- Las consultas requieren autenticación (`401` si falta o no es válida); los
+  IDs o parámetros inválidos responden `422`, y un perfil inexistente responde
+  `404`.
+- Los cambios de estado que ya no coinciden con el estado esperado responden
+  `409` con el mensaje `La solicitud de amistad cambió; vuelve a intentarlo`.
 - Al crear una solicitud, el destinatario recibe una notificación
-  `friend_request`.
+  `friend_request`. La notificación se elimina al cancelar, aceptar, bloquear
+  o borrar la relación; si la limpieza falla, se registra el error sin cambiar
+  la respuesta de la operación.
+- Los documentos `blocked` creados antes de `blockedBy` requieren un backfill
+  manual basado en información fiable para que su autor pueda eliminarlos. El
+  comando `node --env-file=.env database/applySchemas.js` aplica el validador
+  actualizado, pero no asigna `blockedBy` a documentos existentes.
 
 ### Notificaciones
 
@@ -282,7 +316,7 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
   `database/queries/` contra la base configurada en `.env`.
 - `node --env-file=.env database/applySchemas.js`: aplica los validadores de
   MongoDB sin cargar los datos de demostración.
-- `npm test`: ejecuta las pruebas con Vitest.
+- `npm test`: ejecuta las pruebas con Vitest y MongoDB aislado.
 
 Para más detalle sobre colecciones, relaciones y validaciones, consulta
 [docs/bd-nosql.md](./docs/bd-nosql.md).

@@ -1,6 +1,9 @@
 import { friendshipRepository } from "../repositories/friendship.repository.js";
 import { UserRepository } from "../repositories/user.repository.js";
-import { createNotification } from "./notification.service.js";
+import {
+  createNotification,
+  deleteFriendshipRequestNotification,
+} from "./notification.service.js";
 import {
   badRequest,
   conflict,
@@ -52,21 +55,17 @@ export async function createFriendship(
   return friendship;
 }
 
-export async function updateFriendshipStatus(id, userId, status) {
+export async function updateFriendshipStatus(id, userId, status, { logger } = {}) {
   if (!userId) throw unauthorized();
 
   const friendship = await friendshipRepository.findByIdForParticipant(id, userId);
   if (!friendship) throw notFound("Solicitud de amistad no encontrada");
 
-  if (status === "accepted") {
-    if (friendship.recipientId.toString() !== userId) {
-      throw forbidden("Solo el destinatario puede aceptar la solicitud");
-    }
-    if (friendship.status !== "pending") {
-      throw conflict("Solo puedes aceptar solicitudes pendientes");
-    }
-  } else if (friendship.status === "blocked") {
-    throw conflict("La relación de amistad ya está bloqueada");
+  if (
+    status === "accepted" &&
+    friendship.recipientId.toString() !== userId
+  ) {
+    throw forbidden("Solo el destinatario puede aceptar la solicitud");
   }
 
   const updatedFriendship = await friendshipRepository.updateStatus(
@@ -78,17 +77,103 @@ export async function updateFriendshipStatus(id, userId, status) {
     throw conflict("La solicitud de amistad cambió; vuelve a intentarlo");
   }
 
+  await deleteFriendshipRequestNotification(
+    updatedFriendship._id.toString(),
+    { logger },
+  );
   return updatedFriendship;
 }
 
-export async function deleteFriendship(id, userId) {
+export async function deleteFriendship(id, userId, { logger } = {}) {
   if (!userId) throw unauthorized();
 
-  const deletedFriendship = await friendshipRepository.deleteByIdForParticipant(
+  const friendship = await friendshipRepository.findByIdForParticipant(id, userId);
+  if (!friendship) throw notFound("Relación de amistad no encontrada");
+
+  if (
+    friendship.status === "blocked" &&
+    friendship.blockedBy?.toString() !== userId
+  ) {
+    throw forbidden("Solo quien bloqueó puede eliminar la relación");
+  }
+
+  const deletedFriendship =
+    await friendshipRepository.deleteByIdForParticipantAtStatus(
+      id,
+      userId,
+      friendship.status,
+    );
+  if (!deletedFriendship) {
+    throw conflict("La solicitud de amistad cambió; vuelve a intentarlo");
+  }
+
+  await deleteFriendshipRequestNotification(id, { logger });
+}
+
+export async function cancelFriendshipRequest(id, userId, { logger } = {}) {
+  if (!userId) throw unauthorized();
+
+  const deletedFriendship = await friendshipRepository.cancelPendingRequest(
     id,
     userId,
   );
-  if (!deletedFriendship) {
-    throw notFound("Relación de amistad no encontrada");
+  if (deletedFriendship) {
+    await deleteFriendshipRequestNotification(id, { logger });
+    return;
   }
+
+  const friendship = await friendshipRepository.findByIdForParticipant(id, userId);
+  if (!friendship) throw notFound("Solicitud de amistad no encontrada");
+  if (friendship.requesterId.toString() !== userId) {
+    throw forbidden("Solo quien envió la solicitud puede cancelarla");
+  }
+  throw conflict("La solicitud de amistad cambió; vuelve a intentarlo");
+}
+
+export async function listPendingFriendships(userId, { direction }) {
+  if (!userId) throw unauthorized();
+  return friendshipRepository.listByParticipantAndStatus(
+    userId,
+    "pending",
+    direction,
+  );
+}
+
+async function ensureFriendsAreVisible(userId, targetUserId) {
+  if (!userId) throw unauthorized();
+
+  const targetUser = await UserRepository.findById(targetUserId);
+  if (!targetUser) throw notFound("Usuario no encontrado");
+
+  const blockedRelationship =
+    await friendshipRepository.hasBlockedRelationshipBetween(
+      userId,
+      targetUserId,
+    );
+  if (blockedRelationship) throw notFound("Usuario no encontrado");
+}
+
+export async function countFriends(userId, targetUserId) {
+  await ensureFriendsAreVisible(userId, targetUserId);
+  return friendshipRepository.countAcceptedFriends(targetUserId);
+}
+
+export async function listFriends(userId, targetUserId, { page, limit }) {
+  await ensureFriendsAreVisible(userId, targetUserId);
+
+  const friends = await friendshipRepository.listAcceptedFriends(
+    targetUserId,
+    {
+      skip: (page - 1) * limit,
+      limit,
+    },
+  );
+  const hasMore = friends.length > limit;
+
+  return {
+    friends: friends.slice(0, limit),
+    page,
+    limit,
+    hasMore,
+  };
 }

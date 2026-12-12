@@ -14,6 +14,7 @@ export const friendshipSchemaValidator = {
         bsonType: "string",
         enum: ["pending", "accepted", "blocked"],
       },
+      blockedBy: { bsonType: ["objectId", "null"] },
       createdAt: { bsonType: "date" },
       updatedAt: { bsonType: "date" },
     },
