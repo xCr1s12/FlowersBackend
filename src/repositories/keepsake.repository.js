@@ -127,7 +127,7 @@ export const keepsakeRepository = {
         { growthStage: { $exists: false } },
       ],
     };
-    const options = { new: true };
+    const options = { new: true, updatePipeline: true };
     if (session) options.session = session;
 
     return Keepsake.findOneAndUpdate(
