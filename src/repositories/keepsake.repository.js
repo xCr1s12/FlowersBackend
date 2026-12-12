@@ -6,6 +6,21 @@ const base = createBaseRepository(Keepsake);
 export const keepsakeRepository = {
   ...base,
 
+  countOwnedByUser(userId) {
+    return Keepsake.countDocuments({ userId });
+  },
+
+  findGardenForPublicPreview(userId) {
+    return Keepsake.find({ userId, location: "garden" })
+      .select("_id titleSnapshot placement.slot flowerId")
+      .sort({ "placement.slot": 1 })
+      .populate(
+        "flowerId",
+        "slug name accentColor imagePath spritePath growthSpritePath imageUrl spriteUrl growthSpriteUrl assetVersion imageResizeMode",
+      )
+      .lean();
+  },
+
   claimByToken(token, { userId, uid }, { session = null } = {}) {
     const filter = {
       claimToken: token,

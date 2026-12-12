@@ -5,6 +5,7 @@ import {
   changeEmailController,
   changePasswordController,
   gainXpController,
+  getUserStatsController,
 } from "../controllers/user.controller.js";
 import {
   deletePushTokenController,
@@ -13,6 +14,11 @@ import {
 
 export default async function userRoutes(app) {
   app.get("/by-username/:username", getUserByUsernameController);
+  app.get(
+    "/by-username/:username/stats",
+    { config: { public: true } },
+    getUserStatsController,
+  );
   app.patch("/me", updateProfileController);
   app.post("/me/xp", gainXpController);
   app.patch("/me/preferences", updatePreferencesController);

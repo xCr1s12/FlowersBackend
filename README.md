@@ -152,7 +152,7 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 |---|---|
 | `GET /health` | Verificar disponibilidad; público. |
 | `/auth` | Registro e inicio de sesión; `POST /register` y `POST /login` son públicos. |
-| `/users` | Consultar usuario por nombre y gestionar perfil, preferencias, correo, contraseña, experiencia y tokens push. |
+| `/users` | Consultar perfil y estadísticas públicas por nombre; gestionar perfil, preferencias, correo, contraseña, experiencia y tokens push. |
 | `/flowers` | Listar y consultar flores; `GET /` y `GET /:slug` son públicos. |
 | `/keepsakes` | Crear, reclamar, consultar y gestionar recuerdos, favoritos y ubicación. |
 | `/friendships` | Crear solicitudes, aceptar o bloquear relaciones, consultar solicitudes y mostrar amigos. |
@@ -203,6 +203,12 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
   incluye `progress.xpTotal` y `progress.level`.
 - Ejecuta `node --env-file=.env database/applySchemas.js` para recalcular el
   nivel de usuarios existentes y aplicar el validador actualizado.
+- `GET /users/by-username/:username/stats` es público y devuelve información
+  no sensible del perfil junto con likes recibidos, amistades aceptadas, total
+  de recuerdos, progreso y los recuerdos del jardín ordenados por slot. Cada
+  recuerdo del jardín incluye su slot y datos públicos de la flor para mostrar
+  una vista previa. No incluye correo, preferencias, mensajes ni datos del
+  remitente.
 
 ### Likes
 

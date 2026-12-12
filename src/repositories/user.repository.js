@@ -32,6 +32,12 @@ export const UserRepository = {
       .lean();
   },
 
+  findPublicStatsByUsername(usernameLower) {
+    return User.findOne({ usernameLower })
+      .select("_id username profileDescription avatarId progress")
+      .lean();
+  },
+
   // Busqueda de identificador (email o username)
   findByIdentifier(identifier) {
     const value = identifier.trim().toLowerCase();

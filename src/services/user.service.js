@@ -1,6 +1,10 @@
 import argon2 from "argon2";
 import { UserRepository } from "../repositories/user.repository.js";
+import { friendshipRepository } from "../repositories/friendship.repository.js";
+import { keepsakeRepository } from "../repositories/keepsake.repository.js";
+import { likeRepository } from "../repositories/like.repository.js";
 import { CURRENT_TERMS_VERSION } from "../constants/terms.js";
+import { XP_PER_LEVEL, getLevelFromXp } from "../utils/progress.js";
 import {
   badRequest,
   conflict,
@@ -73,6 +77,65 @@ export async function getUserByUsername(username) {
     progress,
     createdAt,
     updatedAt,
+  };
+}
+
+export async function getUserStatsByUsername(username) {
+  const usernameLower = username.trim().toLowerCase();
+  const user = await UserRepository.findPublicStatsByUsername(usernameLower);
+  if (!user) throw notFound("Usuario no encontrado");
+
+  const [likesReceived, friends, keepsakesCount, gardenKeepsakes] =
+    await Promise.all([
+      likeRepository.countLikes("user", user._id),
+      friendshipRepository.countAcceptedFriends(user._id),
+      keepsakeRepository.countOwnedByUser(user._id),
+      keepsakeRepository.findGardenForPublicPreview(user._id),
+    ]);
+
+  const xpTotal = user.progress?.xpTotal ?? 0;
+  const level = user.progress?.level ?? getLevelFromXp(xpTotal);
+
+  return {
+    user: {
+      id: user._id.toString(),
+      username: user.username,
+      profileDescription: user.profileDescription ?? null,
+      avatarId: user.avatarId,
+    },
+    stats: {
+      likesReceived,
+      friends,
+      keepsakes: {
+        total: keepsakesCount,
+        inGarden: gardenKeepsakes.length,
+        garden: gardenKeepsakes.map((keepsake) => ({
+          id: keepsake._id.toString(),
+          title: keepsake.titleSnapshot,
+          slot: keepsake.placement.slot,
+          flower: keepsake.flowerId
+            ? {
+                slug: keepsake.flowerId.slug,
+                name: keepsake.flowerId.name,
+                accentColor: keepsake.flowerId.accentColor,
+                imagePath: keepsake.flowerId.imagePath,
+                spritePath: keepsake.flowerId.spritePath,
+                growthSpritePath: keepsake.flowerId.growthSpritePath,
+                imageUrl: keepsake.flowerId.imageUrl,
+                spriteUrl: keepsake.flowerId.spriteUrl,
+                growthSpriteUrl: keepsake.flowerId.growthSpriteUrl,
+                assetVersion: keepsake.flowerId.assetVersion,
+                imageResizeMode: keepsake.flowerId.imageResizeMode,
+              }
+            : null,
+        })),
+      },
+      progress: {
+        xpTotal,
+        level,
+        xpToNextLevel: XP_PER_LEVEL - (xpTotal % XP_PER_LEVEL),
+      },
+    },
   };
 }
 

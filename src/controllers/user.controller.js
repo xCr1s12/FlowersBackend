@@ -2,6 +2,7 @@ import {
   changeEmail,
   changePassword,
   getUserByUsername,
+  getUserStatsByUsername,
   login,
   register,
   gainXp,
@@ -77,6 +78,12 @@ export async function getUserByUsernameController(request, reply) {
   const { username } = validate(usernameParamsSchema, request.params);
   const user = await getUserByUsername(username);
   return reply.code(200).send(user);
+}
+
+export async function getUserStatsController(request, reply) {
+  const { username } = validate(usernameParamsSchema, request.params);
+  const stats = await getUserStatsByUsername(username);
+  return reply.code(200).send(stats);
 }
 
 export async function changeEmailController(request, reply) {
