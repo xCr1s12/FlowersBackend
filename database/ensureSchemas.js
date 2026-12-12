@@ -6,6 +6,7 @@ import { friendshipSchemaValidator } from "./schemas/friendship.js";
 import { likeSchemaValidator } from "./schemas/like.js";
 import { conversationSchemaValidator } from "./schemas/conversation.js";
 import { messageSchemaValidator } from "./schemas/message.js";
+import { notificationSchemaValidator } from "./schemas/notification.js";
 import { floristSchemaValidator } from "./schemas/florist.js";
 
 const collections = [
@@ -18,6 +19,7 @@ const collections = [
   { name: "likes", validator: likeSchemaValidator },
   { name: "conversations", validator: conversationSchemaValidator },
   { name: "messages", validator: messageSchemaValidator },
+  { name: "notifications", validator: notificationSchemaValidator },
 ];
 
 export async function ensureDatabaseSchemas(db) {
