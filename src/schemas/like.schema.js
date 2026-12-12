@@ -10,6 +10,14 @@ export const userLikeStatusParamsSchema = z.object({
   id: objectId,
 });
 
+export const rankingQuerySchema = z.object({
+  limit: z.coerce.number().int().positive("El límite debe ser un entero positivo").optional(),
+});
+
+export const rankingUserParamsSchema = z.object({
+  userId: objectId,
+});
+
 export const createLikeSchema = z
   .object({
     targetType: z.enum(["garden", "keepsake", "user"]),

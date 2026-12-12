@@ -1,5 +1,6 @@
 import { friendshipRepository } from "../repositories/friendship.repository.js";
 import { UserRepository } from "../repositories/user.repository.js";
+import { createNotification } from "./notification.service.js";
 import {
   badRequest,
   conflict,
@@ -17,8 +18,9 @@ export async function createFriendship(userId, { recipientId }) {
   const recipient = await UserRepository.findById(recipientId);
   if (!recipient) throw notFound("Usuario destinatario no encontrado");
 
+  let friendship;
   try {
-    return await friendshipRepository.create({
+    friendship = await friendshipRepository.create({
       requesterId: userId,
       recipientId,
     });
@@ -28,6 +30,19 @@ export async function createFriendship(userId, { recipientId }) {
     }
     throw error;
   }
+
+  await createNotification({
+    scope: "user",
+    recipientId,
+    type: "friend_request",
+    title: "Nueva solicitud de amistad",
+    body: "Recibiste una solicitud de amistad.",
+    metadata: {
+      friendshipId: friendship._id.toString(),
+      requesterId: userId,
+    },
+  });
+  return friendship;
 }
 
 export async function updateFriendshipStatus(id, userId, status) {

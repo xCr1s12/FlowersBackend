@@ -18,8 +18,10 @@ export const flowerSchemaValidator = {
       accentColor: { bsonType: "string" },
       imagePath: { bsonType: ["string", "null"] },
       spritePath: { bsonType: ["string", "null"] },
+      growthSpritePath: { bsonType: ["string", "null"] },
       imageUrl: { bsonType: ["string", "null"] },
       spriteUrl: { bsonType: ["string", "null"] },
+      growthSpriteUrl: { bsonType: ["string", "null"] },
       assetVersion: { bsonType: ["int", "long", "double"] },
       imageResizeMode: {
         enum: ["cover", "contain", "stretch", "center", "repeat"],

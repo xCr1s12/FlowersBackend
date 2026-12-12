@@ -52,6 +52,11 @@ const flowerSchema = new Schema(
       trim: true,
       default: null,
     },
+    growthSpritePath: {
+      type: String,
+      trim: true,
+      default: null,
+    },
     imageUrl: {
       type: String,
       trim: true,
@@ -68,6 +73,15 @@ const flowerSchema = new Schema(
       validate: {
         validator: isValidHttpUrl,
         message: "spriteUrl debe ser una URL http o https válida",
+      },
+    },
+    growthSpriteUrl: {
+      type: String,
+      trim: true,
+      default: null,
+      validate: {
+        validator: isValidHttpUrl,
+        message: "growthSpriteUrl debe ser una URL http o https válida",
       },
     },
     assetVersion: {

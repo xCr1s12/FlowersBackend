@@ -29,8 +29,10 @@ export const createFlowerSchema = z
       .transform((value) => value.toUpperCase()),
     imagePath: assetPathSchema,
     spritePath: assetPathSchema,
+    growthSpritePath: assetPathSchema,
     imageUrl: assetUrlSchema,
     spriteUrl: assetUrlSchema,
+    growthSpriteUrl: assetUrlSchema,
     assetVersion: z.number().int().min(1).default(1),
     imageResizeMode: z
       .enum(["cover", "contain", "stretch", "center", "repeat"])

@@ -9,8 +9,10 @@ const publicFields = [
   "accentColor",
   "imagePath",
   "spritePath",
+  "growthSpritePath",
   "imageUrl",
   "spriteUrl",
+  "growthSpriteUrl",
   "assetVersion",
   "imageResizeMode",
 ].join(" ");

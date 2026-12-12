@@ -176,8 +176,10 @@ Variables adicionales utilizadas por el proyecto:
 - `name`: `String`, 2–50 caracteres.
 - `nameLower`: `String`, único y derivado de `name`.
 - `accentColor`: `String` hexadecimal, por ejemplo `#D94A64`.
-- `imagePath` y `spritePath`: `String` o `null`.
-- `imageUrl` y `spriteUrl`: URL HTTP/HTTPS o `null`.
+- `imagePath`, `spritePath` y `growthSpritePath`: `String` o `null`.
+- `imageUrl`, `spriteUrl` y `growthSpriteUrl`: URL HTTP/HTTPS o `null`.
+  `growthSpritePath` y `growthSpriteUrl` son opcionales y representan el sprite
+  de crecimiento.
 - `assetVersion`: número entero.
 - `imageResizeMode`: `cover`, `contain`, `stretch`, `center` o `repeat`.
 - `active`: booleano.
@@ -234,6 +236,7 @@ Variables adicionales utilizadas por el proyecto:
   "accentColor": "#D94A64",
   "imagePath": "/images/flowers/rosa-roja.webp",
   "spritePath": "/images/flowers/rosa-roja-sprite.webp",
+  "growthSpritePath": "/images/flowers/rosa-roja-growth-sprite.webp",
   "assetVersion": 1,
   "imageResizeMode": "contain",
   "active": true

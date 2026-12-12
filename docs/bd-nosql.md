@@ -103,6 +103,7 @@ mantiene como índice único para búsquedas sin distinguir mayúsculas.
   "accentColor": "#D94A64",
   "imagePath": "/images/flowers/rosa-roja.webp",
   "spritePath": "/images/flowers/rosa-roja-sprite.webp",
+  "growthSpritePath": "/images/flowers/rosa-roja-growth-sprite.webp",
   "assetVersion": 1,
   "imageResizeMode": "contain",
   "active": true,

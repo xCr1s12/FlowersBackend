@@ -4,10 +4,14 @@ import {
   deleteLike as deleteLikeService,
   deleteUserLike as deleteUserLikeService,
   getUserLikeStatus as getUserLikeStatusService,
+  getUserRanking as getUserRankingService,
+  getUserRankingPosition as getUserRankingPositionService,
 } from "../services/like.service.js";
 import {
   createLikeSchema,
   likeIdParamsSchema,
+  rankingQuerySchema,
+  rankingUserParamsSchema,
   userLikeStatusParamsSchema,
 } from "../schemas/like.schema.js";
 import { unauthorized, unprocessableEntity } from "../utils/errors.js";
@@ -57,4 +61,16 @@ export async function getUserLikeStatusController(request, reply) {
     id,
   );
   return reply.code(200).send(status);
+}
+
+export async function getUserRankingController(request, reply) {
+  const { limit } = validate(rankingQuerySchema, request.query);
+  const ranking = await getUserRankingService(limit);
+  return reply.code(200).send(ranking);
+}
+
+export async function getUserRankingPositionController(request, reply) {
+  const { userId } = validate(rankingUserParamsSchema, request.params);
+  const ranking = await getUserRankingPositionService(userId);
+  return reply.code(200).send(ranking);
 }
