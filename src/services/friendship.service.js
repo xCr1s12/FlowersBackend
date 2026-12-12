@@ -9,7 +9,11 @@ import {
   unauthorized,
 } from "../utils/errors.js";
 
-export async function createFriendship(userId, { recipientId }) {
+export async function createFriendship(
+  userId,
+  { recipientId },
+  { logger } = {},
+) {
   if (!userId) throw unauthorized();
   if (userId === recipientId) {
     throw badRequest("No puedes enviarte una solicitud de amistad a ti mismo");
@@ -31,17 +35,20 @@ export async function createFriendship(userId, { recipientId }) {
     throw error;
   }
 
-  await createNotification({
-    scope: "user",
-    recipientId,
-    type: "friend_request",
-    title: "Nueva solicitud de amistad",
-    body: "Recibiste una solicitud de amistad.",
-    metadata: {
-      friendshipId: friendship._id.toString(),
-      requesterId: userId,
+  await createNotification(
+    {
+      scope: "user",
+      recipientId,
+      type: "friend_request",
+      title: "Nueva solicitud de amistad",
+      body: "Recibiste una solicitud de amistad.",
+      metadata: {
+        friendshipId: friendship._id.toString(),
+        requesterId: userId,
+      },
     },
-  });
+    { logger },
+  );
   return friendship;
 }
 

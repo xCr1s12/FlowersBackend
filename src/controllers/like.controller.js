@@ -33,7 +33,11 @@ function getAuthenticatedUserId(request) {
 
 export async function createLikeController(request, reply) {
   const input = validate(createLikeSchema, request.body);
-  const like = await createLikeService(getAuthenticatedUserId(request), input);
+  const like = await createLikeService(
+    getAuthenticatedUserId(request),
+    input,
+    { logger: request.log },
+  );
   return reply.code(201).send(like);
 }
 

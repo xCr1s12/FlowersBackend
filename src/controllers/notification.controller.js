@@ -28,7 +28,7 @@ function getAuthenticatedUserId(request) {
 
 export async function createNotificationController(request, reply) {
   const input = validate(createNotificationSchema, request.body);
-  const notification = await createNotification(input);
+  const notification = await createNotification(input, { logger: request.log });
   return reply.code(201).send(notification);
 }
 

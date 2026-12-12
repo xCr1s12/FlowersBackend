@@ -30,6 +30,7 @@ export async function createFriendshipController(request, reply) {
   const friendship = await createFriendship(
     getAuthenticatedUserId(request),
     input,
+    { logger: request.log },
   );
   return reply.code(201).send(friendship);
 }

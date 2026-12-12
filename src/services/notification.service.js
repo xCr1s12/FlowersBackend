@@ -1,8 +1,12 @@
 import { UserRepository } from "../repositories/user.repository.js";
 import { notificationRepository } from "../repositories/notification.repository.js";
 import { notFound, unauthorized } from "../utils/errors.js";
+import {
+  logPushDispatchFailure,
+  sendNotificationPush,
+} from "./push.service.js";
 
-export async function createNotification(data) {
+export async function createNotification(data, { logger } = {}) {
   if (
     data.scope === "user" &&
     !(await UserRepository.findById(data.recipientId))
@@ -10,7 +14,14 @@ export async function createNotification(data) {
     throw notFound("Usuario destinatario no encontrado");
   }
 
-  return notificationRepository.create(data);
+  const notification = await notificationRepository.create(data);
+  if (notification.scope === "user") {
+    void sendNotificationPush(notification, logger).catch((error) => {
+      logPushDispatchFailure(logger, error, notification._id.toString());
+    });
+  }
+
+  return notification;
 }
 
 function toNotificationResponse(notification, userId) {

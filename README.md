@@ -152,7 +152,7 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 |---|---|
 | `GET /health` | Verificar disponibilidad; público. |
 | `/auth` | Registro e inicio de sesión; `POST /register` y `POST /login` son públicos. |
-| `/users` | Consultar usuario por nombre y gestionar perfil, preferencias, correo, contraseña y experiencia. |
+| `/users` | Consultar usuario por nombre y gestionar perfil, preferencias, correo, contraseña, experiencia y tokens push. |
 | `/flowers` | Listar y consultar flores; `GET /` y `GET /:slug` son públicos. |
 | `/keepsakes` | Crear, reclamar, consultar y gestionar recuerdos, favoritos y ubicación. |
 | `/friendships` | Crear solicitudes de amistad y aceptar o bloquear relaciones. |
@@ -161,6 +161,34 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 | `/likes` | Gestionar likes y consultar el ranking de usuarios. |
 | `/notifications` | Consultar la bandeja personal/global y actualizar lectura. |
 | `/admin` | Administración de flores y notificaciones; requiere rol `admin` o una cuenta de florería con permiso `high`. |
+
+### Notificaciones push con Expo
+
+- La app Expo debe configurar `expo-notifications` y su `projectId`, pedir permiso
+  al usuario y enviar el Expo Push Token al backend:
+  `POST /users/me/push-tokens` con
+  `{ "token": "ExponentPushToken[...]", "platform": "ios", "projectId": "..." }`.
+  La ruta usa el usuario autenticado; un token ya registrado se reasigna al
+  usuario que inicia sesión con ese dispositivo.
+- Al cerrar sesión, la app puede retirar su token con
+  `DELETE /users/me/push-tokens` y cuerpo `{ "token": "ExponentPushToken[...]" }`.
+  El backend solo elimina el registro si token y usuario autenticado coinciden.
+- Al crear una notificación personal, el backend la guarda en la bandeja y
+  dispara una push en segundo plano usando `expo-server-sdk`. Esto incluye
+  notificaciones automáticas de likes/amistades y las personales creadas por
+  administración con `POST /admin/notifications`. Se respeta
+  `preferences.notificationsEnabled`; las notificaciones globales solo se
+  guardan en la bandeja.
+- `EXPO_ACCESS_TOKEN` es opcional y solo se configura como secreto en el entorno
+  del backend si está habilitada la seguridad del servicio de Expo. No es una
+  clave de Firebase Admin. Configura en Expo/EAS las credenciales de plataforma
+  (FCM v1 para Android y APNs para iOS); nunca guardes credenciales privadas en
+  el cliente ni en el repositorio.
+- El backend procesa únicamente los tickets inmediatos de Expo. Si un ticket
+  contiene `DeviceNotRegistered`, elimina ese token. La consulta de receipts
+  diferidos y los reintentos durables no forman parte de esta versión. Los
+  errores de push se registran sin cancelar la acción ni borrar la notificación
+  in-app.
 
 ### Experiencia
 

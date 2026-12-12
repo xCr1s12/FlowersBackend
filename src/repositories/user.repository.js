@@ -10,6 +10,11 @@ export const UserRepository = {
   findById: base.findById,
   findOne: base.findOne,
 
+  findNotificationPreferencesById(id) {
+    return User.findById(id)
+      .select("preferences.notificationsEnabled")
+      .lean();
+  },
 
   // Funciones propias del User
   findByUid(authUid) {

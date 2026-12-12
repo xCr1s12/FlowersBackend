@@ -3,7 +3,11 @@ import { UserRepository } from "../repositories/user.repository.js";
 import { createNotification } from "./notification.service.js";
 import { conflict, notFound, unauthorized } from "../utils/errors.js";
 
-export async function createLike(userId, { targetType, targetId }) {
+export async function createLike(
+  userId,
+  { targetType, targetId },
+  { logger } = {},
+) {
   if (!userId) throw unauthorized();
 
   if (targetType === "user" && !(await UserRepository.findById(targetId))) {
@@ -21,18 +25,21 @@ export async function createLike(userId, { targetType, targetId }) {
   }
 
   if (targetType === "user" && targetId !== userId) {
-    await createNotification({
-      scope: "user",
-      recipientId: targetId,
-      type: "new_like",
-      title: "Nuevo like",
-      body: "Alguien indicó que le gusta tu perfil.",
-      metadata: {
-        likeId: like._id.toString(),
-        actorId: userId,
-        targetType,
+    await createNotification(
+      {
+        scope: "user",
+        recipientId: targetId,
+        type: "new_like",
+        title: "Nuevo like",
+        body: "Alguien indicó que le gusta tu perfil.",
+        metadata: {
+          likeId: like._id.toString(),
+          actorId: userId,
+          targetType,
+        },
       },
-    });
+      { logger },
+    );
   }
 
   return like;

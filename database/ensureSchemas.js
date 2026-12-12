@@ -7,6 +7,7 @@ import { likeSchemaValidator } from "./schemas/like.js";
 import { conversationSchemaValidator } from "./schemas/conversation.js";
 import { messageSchemaValidator } from "./schemas/message.js";
 import { notificationSchemaValidator } from "./schemas/notification.js";
+import { pushTokenSchemaValidator } from "./schemas/push-token.js";
 import { floristSchemaValidator } from "./schemas/florist.js";
 import { XP_PER_LEVEL } from "../src/utils/progress.js";
 
@@ -21,6 +22,7 @@ const collections = [
   { name: "conversations", validator: conversationSchemaValidator },
   { name: "messages", validator: messageSchemaValidator },
   { name: "notifications", validator: notificationSchemaValidator },
+  { name: "pushTokens", validator: pushTokenSchemaValidator },
 ];
 
 export async function ensureDatabaseSchemas(db) {
