@@ -115,6 +115,7 @@ export const friendshipRepository = {
       {
         $project: {
           _id: 0,
+          friendshipId: { $toString: "$_id" },
           userId: { $toString: "$friend._id" },
           username: "$friend.username",
           avatarId: "$friend.avatarId",

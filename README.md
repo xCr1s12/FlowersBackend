@@ -250,9 +250,11 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 - `GET /friendships/:userId/friends/count` devuelve
   `{ "count": 12 }` con la cantidad de relaciones `accepted` del perfil.
 - `GET /friendships/:userId/friends?page=1&limit=15` devuelve un objeto con
-  `friends`, `page`, `limit` y `hasMore`. Cada amigo incluye únicamente
-  `userId`, `username` y `avatarId`. `page` comienza en 1; `limit` usa 15 por
-  defecto y admite valores entre 1 y 55.
+  `friends`, `page`, `limit` y `hasMore`. Cada amigo incluye `friendshipId`
+  (ID de la relación), `userId`, `username` y `avatarId`. `page` comienza en 1;
+  `limit` usa 15 por defecto y admite valores entre 1 y 55. `friendshipId` se
+  puede usar en `DELETE /friendships/:id`; el servidor valida que la persona
+  autenticada participe en la relación.
 - Las consultas de amigos requieren autenticación y permiten consultar
   cualquier perfil por ID. Si existe una relación `blocked` en cualquiera de
   las direcciones entre el usuario autenticado y el perfil consultado, tanto la
