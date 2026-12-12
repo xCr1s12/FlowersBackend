@@ -136,6 +136,18 @@ export async function clearConversationForParticipant(id, userId) {
   }
 }
 
+export async function deleteConversationsBetweenParticipants(userId, participantId) {
+  const conversations = await conversationRepository.findBetweenParticipants(
+    userId,
+    participantId,
+  );
+  const conversationIds = conversations.map(({ _id }) => _id);
+  if (conversationIds.length === 0) return;
+
+  await messageRepository.deleteByConversationIds(conversationIds);
+  await conversationRepository.deleteByIds(conversationIds);
+}
+
 export async function listConversationMessages(id, userId) {
   if (!userId) throw unauthorized();
 

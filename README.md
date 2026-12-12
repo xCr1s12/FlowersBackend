@@ -243,7 +243,8 @@ token expira, el usuario debe iniciar sesión nuevamente para obtener uno nuevo.
 - `DELETE /friendships/:id` conserva el borrado de solicitudes pendientes y
   amistades `accepted` por cualquiera de sus participantes. Para relaciones
   `blocked`, solo quien bloqueó puede eliminarlas. Responde `204` si se eliminó
-  correctamente.
+  correctamente. Al eliminar una relación `accepted` o `blocked`, también se
+  eliminan las conversaciones entre ambos participantes y sus mensajes.
 - `GET /friendships?status=pending&direction=sent|received` lista las
   solicitudes pendientes enviadas o recibidas por el usuario autenticado,
   ordenadas de más recientes a más antiguas.

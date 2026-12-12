@@ -9,6 +9,10 @@ export const messageRepository = {
     return Message.findById(id).lean();
   },
 
+  deleteByConversationIds(conversationIds) {
+    return Message.deleteMany({ conversationId: { $in: conversationIds } });
+  },
+
   findByConversationAfter(conversationId, deletedBeforeTimestamp, userId) {
     const filter = {
       conversationId,

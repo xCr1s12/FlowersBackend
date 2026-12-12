@@ -1,4 +1,5 @@
 import { friendshipRepository } from "../repositories/friendship.repository.js";
+import { deleteConversationsBetweenParticipants } from "./conversation.service.js";
 import { UserRepository } from "../repositories/user.repository.js";
 import {
   createNotification,
@@ -95,6 +96,14 @@ export async function deleteFriendship(id, userId, { logger } = {}) {
     friendship.blockedBy?.toString() !== userId
   ) {
     throw forbidden("Solo quien bloqueó puede eliminar la relación");
+  }
+
+  if (["accepted", "blocked"].includes(friendship.status)) {
+    const participantId =
+      friendship.requesterId.toString() === userId
+        ? friendship.recipientId.toString()
+        : friendship.requesterId.toString();
+    await deleteConversationsBetweenParticipants(userId, participantId);
   }
 
   const deletedFriendship =

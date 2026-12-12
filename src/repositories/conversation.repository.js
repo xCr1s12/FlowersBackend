@@ -6,6 +6,14 @@ export const conversationRepository = {
     return Conversation.findOne({ participantKey }).lean();
   },
 
+  findBetweenParticipants(userId, participantId) {
+    return Conversation.find({
+      participantIds: { $all: [userId, participantId] },
+    })
+      .select("_id")
+      .lean();
+  },
+
   listByParticipant(userId, { skip, limit }) {
     return Conversation.find({ participantIds: userId })
       .sort({ updatedAt: -1, _id: -1 })
@@ -79,6 +87,10 @@ export const conversationRepository = {
       _id: id,
       participantIds: userId,
     }).lean();
+  },
+
+  deleteByIds(ids) {
+    return Conversation.deleteMany({ _id: { $in: ids } });
   },
 
   clearForParticipant(id, userId, deletedBeforeTimestamp) {
